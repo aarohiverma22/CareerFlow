@@ -7,6 +7,8 @@ import applicationRoutes from "./modules/applications/application.routes.js";
 import interviewRoutes from "./modules/interview/interview.routes.js";
 import profileRoutes from "./modules/profile/profile.routes.js";
 import settingsRoutes from "./modules/settings/settings.routes.js";
+import errorMiddleware from "./middleware/error.middleware.js";
+import { apiLimiter, authLimiter } from "./middleware/rateLimit.middleware.js";
 
 const app = express();
 
@@ -18,18 +20,36 @@ app.use(
   }),
 );
 
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
+
+// Rate limiting
+app.use("/api/auth", authLimiter);
+app.use("/api", apiLimiter);
+
+// API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/applications", applicationRoutes);
 app.use("/api/interviews", interviewRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/settings", settingsRoutes);
 
+// Health check should be before the API 404 handler
 app.get("/api/health", (_req, res) => {
   res.status(200).json({
     success: true,
     message: "CareerFlow API is running",
   });
 });
+
+// Unknown API endpoint
+app.use("/api", (_req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "API endpoint not found.",
+  });
+});
+
+// Error middleware
+app.use(errorMiddleware);
 
 export default app;
