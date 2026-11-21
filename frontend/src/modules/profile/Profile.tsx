@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Formik, Form } from "formik";
 import ProfileHeader from "./components/ProfileHeader";
 import ProfileOverview from "./components/ProfileOverview";
 import PersonalInformation from "./components/PersonalInformation";
 import ProfessionalInformation from "./components/ProfessionalInformation";
 import SocialLinks from "./components/SocialLinks";
+import { useAppDispatch } from "../../store/hooks";
+import { fetchProfile, updateProfile } from "./profile.thunk";
+import type { ProfileData } from "./profile.types";
 import { profileValidationSchema } from "../../utils/validations/profileValidation";
 import type { ProfileFormValues } from "../../utils/types/profileTypes";
 
@@ -17,31 +20,76 @@ const initialValues: ProfileFormValues = {
   experience: "1+ year",
   workMode: "Hybrid",
   preferredLocation: "Gurgaon / Noida",
-  skills:
-    "React, TypeScript, JavaScript, HTML, CSS, Bootstrap, Node.js, Express, Mongo DB",
+  skills: "React, TypeScript, JavaScript, HTML, CSS, Bootstrap, Node.js, Express, Mongo DB",
   linkedIn: "https://www.linkedin.com/in/aarohi-verma-839a56259/",
   github: "https://github.com/aarohiverma22",
   portfolio: "",
 };
 
+const toFormValues = (profile: ProfileData): ProfileFormValues => ({
+  ...initialValues,
+  fullName: profile.name ?? "",
+  email: profile.email ?? "",
+  phone: profile.phone ?? "",
+  location: profile.location ?? "",
+  jobTitle: profile.headline ?? "",
+  linkedIn: profile.linkedInUrl ?? "",
+  github: profile.githubUrl ?? "",
+  portfolio: profile.portfolioUrl ?? "",
+});
+
 const Profile = () => {
+  const dispatch = useAppDispatch();
   const [isEditing, setIsEditing] = useState(false);
-  const [profile, setProfile] = useState(initialValues);
+  const [profile, setProfile] = useState<ProfileFormValues>(initialValues);
+
+  useEffect(() => {
+    const loadProfile = async () => {
+      const profileData = await dispatch(fetchProfile()).unwrap();
+
+      setProfile(toFormValues(profileData));
+    };
+
+    loadProfile();
+  }, [dispatch]);
 
   return (
     <Formik<ProfileFormValues>
       initialValues={profile}
       validationSchema={profileValidationSchema}
       enableReinitialize
-      onSubmit={(values) => {
-        const updatedProfile = {
-          ...values,
-          fullName: values.fullName.trim(),
-          email: values.email.trim(),
-        };
+      onSubmit={async (values, { setSubmitting }) => {
+        setSubmitting(true);
 
-        setProfile(updatedProfile);
-        setIsEditing(false);
+        try {
+          const updatedProfile = await dispatch(
+            updateProfile({
+              phone: values.phone,
+              location: values.location,
+              headline: values.jobTitle,
+              linkedInUrl: values.linkedIn,
+              githubUrl: values.github,
+              portfolioUrl: values.portfolio,
+            }),
+          ).unwrap();
+
+          setProfile((previous) => ({
+            ...previous,
+            fullName: updatedProfile.name ?? previous.fullName,
+            email: updatedProfile.email ?? previous.email,
+            phone: updatedProfile.phone ?? previous.phone,
+            location: updatedProfile.location ?? previous.location,
+            jobTitle: updatedProfile.headline ?? previous.jobTitle,
+            linkedIn: updatedProfile.linkedInUrl ?? previous.linkedIn,
+            github: updatedProfile.githubUrl ?? previous.github,
+            portfolio: updatedProfile.portfolioUrl ?? previous.portfolio,
+          }));
+          setIsEditing(false);
+        } catch {
+          // Errors are surfaced through the profile slice state.
+        } finally {
+          setSubmitting(false);
+        }
       }}
     >
       {({ resetForm, isSubmitting }) => (

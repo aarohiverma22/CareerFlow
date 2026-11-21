@@ -7,11 +7,13 @@ import {
   getInterviewById,
   updateInterview,
   deleteInterview,
+  getInterviewAnalytics,
 } from "./interview.controller.js";
 
 const router = Router();
 router.use(authenticate);
 router.route("/").post(createInterview).get(getInterviews);
+router.get("/analytics", getInterviewAnalytics);
 router
   .route("/:id")
   .get(getInterviewById)

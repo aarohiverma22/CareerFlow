@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { Formik, Form } from "formik";
 import { LockKeyhole } from "lucide-react";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import { useNavigate } from "react-router-dom";
 import type { PasswordValues } from "../../../utils/types/settingsTypes";
 import { securitySettingsValidationSchema } from "../../../utils/validations/settingsValidation";
 import Input from "../../../componenets/reusable/Input";
 import Button from "../../../componenets/reusable/Button";
 import SettingsSection from "./SettingsSection";
+import { changePasswordUser, logoutUser } from "../../auth/auth.thunk";
 
 const initialValues: PasswordValues = {
   currentPassword: "",
@@ -14,8 +17,16 @@ const initialValues: PasswordValues = {
 };
 
 const SecuritySettings = () => {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const refreshToken = useAppSelector((state) => state.auth.refreshToken);
   const [showForm, setShowForm] = useState(false);
   const [message, setMessage] = useState("");
+
+  const handleLogout = async () => {
+    await dispatch(logoutUser({ refreshToken: refreshToken ?? "" })).unwrap().catch(() => undefined);
+    navigate("/login");
+  };
 
   return (
     <SettingsSection
@@ -46,22 +57,28 @@ const SecuritySettings = () => {
           <Formik
             initialValues={initialValues}
             validationSchema={securitySettingsValidationSchema}
-            onSubmit={(_values, { resetForm }) => {
-              setMessage(
-                "Form validated. Connect your password-change API to update your password.",
-              );
-              resetForm();
-              setShowForm(false);
+            onSubmit={async (values, { resetForm }) => {
+              setMessage("");
+
+              try {
+                await dispatch(
+                  changePasswordUser({
+                    currentPassword: values.currentPassword,
+                    newPassword: values.newPassword,
+                  }),
+                ).unwrap();
+
+                setMessage("Password changed successfully.");
+                resetForm();
+                setShowForm(false);
+              } catch {
+                setMessage(
+                  "Unable to change password. Please verify your current password and try again.",
+                );
+              }
             }}
           >
-            {({
-              values,
-              errors,
-              touched,
-              handleChange,
-              handleBlur,
-              isSubmitting,
-            }) => (
+            {({ values, errors, touched, handleChange, handleBlur, isSubmitting }) => (
               <Form className="flex flex-col gap-4">
                 <Input
                   label="Current Password"
@@ -70,9 +87,7 @@ const SecuritySettings = () => {
                   value={values.currentPassword}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  error={
-                    touched.currentPassword ? errors.currentPassword : undefined
-                  }
+                  error={touched.currentPassword ? errors.currentPassword : undefined}
                   required
                 />
 
@@ -94,15 +109,13 @@ const SecuritySettings = () => {
                   value={values.confirmPassword}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  error={
-                    touched.confirmPassword ? errors.confirmPassword : undefined
-                  }
+                  error={touched.confirmPassword ? errors.confirmPassword : undefined}
                   required
                 />
 
                 <div className="flex justify-end">
                   <Button
-                    text="Validate Password Change"
+                    text="Update Password"
                     type="submit"
                     disabled={isSubmitting}
                   />
@@ -118,6 +131,23 @@ const SecuritySettings = () => {
           {message}
         </p>
       )}
+
+      <div className="flex flex-col gap-4 py-4 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-medium text-gray-900">Logout</p>
+          <p className="mt-1 text-sm text-gray-500">
+            End your current session and sign out.
+          </p>
+        </div>
+
+        <Button
+          text="Logout"
+          buttonClassName="!w-full sm:!w-auto"
+          onClick={() => {
+            void handleLogout();
+          }}
+        />
+      </div>
     </SettingsSection>
   );
 };

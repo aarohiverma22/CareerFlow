@@ -1,25 +1,50 @@
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Formik, Form } from "formik";
+import { Formik, Form, type FormikHelpers } from "formik";
 
 import { jobIcon } from "../../../../assets";
 import { loginValidationSchema } from "../../../../utils/validations/loginValidation";
-
+import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
+import { loginUser } from "../../../../modules/auth/auth.thunk";
+import { setStoredToken, setStoredRefreshToken } from "../../../../api/client";
 import Input from "../../../../componenets/reusable/Input";
 import Button from "../../../../componenets/reusable/Button";
 
 const LoginFormSection = () => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const { token, isLoading, isError, error } = useAppSelector(
+    (state) => state.auth,
+  );
 
   const initialValues = {
     email: "",
     password: "",
   };
 
-  const handleSubmit = (values: typeof initialValues) => {
-    console.log("Login values:", values);
+  useEffect(() => {
+    if (token) {
+      setStoredToken(token);
+    }
+  }, [token]);
 
-    // API call will go here
-    // navigate("/dashboard");
+  const handleSubmit = async (
+    values: typeof initialValues,
+    { setSubmitting }: FormikHelpers<typeof initialValues>,
+  ) => {
+    setSubmitting(true);
+
+    try {
+      const authData = await dispatch(loginUser(values)).unwrap();
+
+      setStoredToken(authData.token);
+      setStoredRefreshToken(authData.refreshToken);
+      navigate("/dashboard");
+    } catch {
+      // Errors are surfaced through the auth slice state.
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -79,6 +104,14 @@ const LoginFormSection = () => {
               />
 
               {/* Forgot Password */}
+
+              {isError && error ? (
+                <p className="text-sm text-red-600" role="alert">
+                  {error}
+                </p>
+              ) : null}
+
+              {/* Forgot Password */}
               {/* <div className="flex justify-end -mb-2">
                 <button
                   type="button"
@@ -108,6 +141,7 @@ const LoginFormSection = () => {
                   text="Sign in to Dashboard"
                   buttonClassName="w-full"
                   wrapperClassName="w-full"
+                  disabled={isLoading}
                 />
               </div>
             </Form>

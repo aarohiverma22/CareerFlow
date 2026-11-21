@@ -1,24 +1,22 @@
-import { applications, upcomingInterviews } from "./ActionItems";
 import {
   BriefcaseBusiness,
   CalendarDays,
   ChartNoAxesCombined,
   CheckCircle2,
 } from "lucide-react";
+import { useAppSelector } from "../../../store/hooks";
 
 const DashboardStats = () => {
-  const totalApplications = applications?.length;
-  const offersReceived = applications?.filter(
-    (application) => application?.status === "Offer",
-  ).length;
-  const responseStatuses = ["Screening", "Interview", "Offer", "Rejected"];
-  const respondedApplications = applications?.filter((application) =>
-    responseStatuses?.includes(application?.status),
-  ).length;
-  const responseRate =
-    totalApplications > 0
-      ? Math.round((respondedApplications / totalApplications) * 100)
-      : 0;
+  const analytics = useAppSelector((state) => state.dashboard.analytics);
+  const upcomingInterviews = useAppSelector(
+    (state) => state.dashboard.upcomingInterviews,
+  );
+
+  const totalApplications = analytics?.totalApplications ?? 0;
+  const offersReceived = analytics?.offersReceived ?? 0;
+  const responseRate = analytics?.responseRate ?? 0;
+  const upcomingInterviewCount = upcomingInterviews?.length ?? analytics?.upcomingInterviews ?? 0;
+
   const stats = [
     {
       title: "Total Applications",
@@ -29,7 +27,7 @@ const DashboardStats = () => {
     },
     {
       title: "Upcoming Interviews",
-      value: upcomingInterviews.length,
+      value: upcomingInterviewCount,
       description: "Scheduled interviews",
       icon: CalendarDays,
       iconStyle: "bg-purple-50 text-purple-600",

@@ -12,10 +12,10 @@ if (!frontendUrl) {
   throw new Error("FRONTEND_URL is required.");
 }
 
-const mongoUri = process.env.MONGO_URI;
+const mongoUri = process.env.MONGODB_URI;
 
 if (!mongoUri || !mongoUri.startsWith("mongodb")) {
-  throw new Error("A valid MONGO_URI is required in the .env file.");
+  throw new Error("A valid MONGODB_URI is required in the .env file.");
 }
 
 const nodeEnv = process.env.NODE_ENV ?? "development";
@@ -31,6 +31,8 @@ if (!jwtSecret || jwtSecret.length < 32) {
 }
 
 const jwtExpiresIn = process.env.JWT_EXPIRES_IN ?? "1d";
+const jwtRefreshExpiresIn = process.env.JWT_REFRESH_EXPIRES_IN ?? "7d";
+const jwtResetExpiresIn = process.env.JWT_RESET_EXPIRES_IN ?? "1h";
 
 export const env = {
   port,
@@ -39,4 +41,6 @@ export const env = {
   nodeEnv,
   jwtSecret,
   jwtExpiresIn,
+  jwtRefreshExpiresIn,
+  jwtResetExpiresIn,
 };

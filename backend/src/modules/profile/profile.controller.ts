@@ -1,130 +1,84 @@
-import type { Request, Response } from "express";
-import mongoose from "mongoose";
-
+import asyncHandler from "../../utils/asyncHandler.js";
+import ApiError from "../../utils/ApiError.js";
 import User from "../auth/user.model.js";
 import Profile from "./profile.model.js";
 import { updateProfileSchema } from "./profile.validation.js";
 
-type AuthenticatedRequest = Request & { userId?: string };
+const toFieldErrors = (
+  issues: { path: (string | number | symbol)[]; message: string }[],
+) =>
+  issues.map((issue) => ({
+    field: issue.path.join("."),
+    message: issue.message,
+  }));
 
-const getUserId = (req: Request, res: Response): string | undefined => {
-  const userId = (req as AuthenticatedRequest).userId;
-
-  if (!userId) {
-    res.status(401).json({
-      success: false,
-      message: "Authentication required.",
-    });
-    return undefined;
+const getUserId = (req: { userId?: string }): string => {
+  if (!req.userId) {
+    throw new ApiError(401, "Authentication required.");
   }
 
-  return userId;
+  return req.userId;
 };
 
-export const getProfile = async (
-  req: Request,
-  res: Response,
-): Promise<void> => {
-  const userId = getUserId(req, res);
-  if (!userId) return;
+export const getProfile = asyncHandler(async (req, res) => {
+  const userId = getUserId(req);
 
-  try {
-    const [user, profile] = await Promise.all([
-      User.findById(userId).select("name email").lean(),
-      Profile.findOneAndUpdate(
-        { userId },
-        { $setOnInsert: { userId } },
-        { upsert: true, new: true, setDefaultsOnInsert: true },
-      ).lean(),
-    ]);
+  const user = await User.findById(userId).select("name email").lean();
+  const profile = await Profile.findOneAndUpdate(
+    { userId },
+    { $setOnInsert: { userId } },
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
+  ).lean();
 
-    if (!user) {
-      res.status(404).json({
-        success: false,
-        message: "User not found.",
-      });
-      return;
-    }
-
-    res.status(200).json({
-      success: true,
-      data: {
-        ...profile,
-        name: user.name,
-        email: user.email,
-      },
-    });
-  } catch (error) {
-    console.error("Get profile failed:", error);
-    res.status(500).json({
-      success: false,
-      message: "Unable to fetch profile.",
-    });
+  if (!user) {
+    throw new ApiError(404, "User not found.");
   }
-};
 
-export const updateProfile = async (
-  req: Request,
-  res: Response,
-): Promise<void> => {
-  const userId = getUserId(req, res);
-  if (!userId) return;
+  res.status(200).json({
+    success: true,
+    data: {
+      ...profile,
+      name: user.name,
+      email: user.email,
+    },
+  });
+});
 
+export const updateProfile = asyncHandler(async (req, res) => {
+  const userId = getUserId(req);
   const parsed = updateProfileSchema.safeParse(req.body);
 
   if (!parsed.success) {
-    res.status(400).json({
-      success: false,
-      message: "Validation failed.",
-      errors: parsed.error.issues,
-    });
-    return;
+    throw new ApiError(400, "Validation failed.", true, toFieldErrors(parsed.error.issues));
   }
 
   const { name, ...profileFields } = parsed.data;
 
-  try {
-    if (name !== undefined) {
-      await User.findByIdAndUpdate(
-        userId,
-        { $set: { name } },
-        { runValidators: true },
-      );
-    }
-
-    const profile = await Profile.findOneAndUpdate(
-      { userId },
-      {
-        $set: profileFields,
-        $setOnInsert: { userId },
-      },
-      {
-        new: true,
-        upsert: true,
-        runValidators: true,
-        setDefaultsOnInsert: true,
-      },
-    ).lean();
-
-    res.status(200).json({
-      success: true,
-      message: "Profile updated successfully.",
-      data: { ...profile, ...(name !== undefined ? { name } : {}) },
-    });
-  } catch (error) {
-    console.error("Update profile failed:", error);
-
-    if (error instanceof mongoose.Error.ValidationError) {
-      res.status(400).json({
-        success: false,
-        message: "Invalid profile data.",
-      });
-      return;
-    }
-
-    res.status(500).json({
-      success: false,
-      message: "Unable to update profile.",
-    });
+  if (name !== undefined) {
+    await User.findByIdAndUpdate(
+      userId,
+      { $set: { name } },
+      { runValidators: true },
+    );
   }
-};
+
+  const profile = await Profile.findOneAndUpdate(
+    { userId },
+    {
+      $set: profileFields,
+      $setOnInsert: { userId },
+    },
+    {
+      returnDocument: "after",
+      upsert: true,
+      runValidators: true,
+      setDefaultsOnInsert: true,
+    },
+  ).lean();
+
+  res.status(200).json({
+    success: true,
+    message: "Profile updated successfully.",
+    data: { ...profile, ...(name !== undefined ? { name } : {}) },
+  });
+});

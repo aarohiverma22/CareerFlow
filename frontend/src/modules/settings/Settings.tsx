@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { useAppDispatch } from "../../store/hooks";
+import { fetchSettings, updateSettings } from "./settings.thunk";
+import type { SettingsData } from "./settings.types";
 import type { SettingsState } from "../../utils/types/settingsTypes";
 import SettingsHeader from "./components/SettingsHeader";
 import NotificationSettings from "./components/NotificationSettings";
@@ -17,7 +20,19 @@ const initialSettings: SettingsState = {
 };
 
 const Settings = () => {
+  const dispatch = useAppDispatch();
+
   const [settings, setSettings] = useState<SettingsState>(initialSettings);
+
+  useEffect(() => {
+    const loadSettings = async () => {
+      const settingsData = await dispatch(fetchSettings()).unwrap();
+
+      setSettings((previous) => ({ ...previous, ...settingsData }));
+    };
+
+    loadSettings();
+  }, [dispatch]);
 
   const updateSetting = <K extends keyof SettingsState>(
     key: K,
@@ -27,7 +42,30 @@ const Settings = () => {
       ...previous,
       [key]: value,
     }));
+
+    const payload: Partial<SettingsData> = {};
+    const keyString = String(key);
+
+    if (keyString === "theme") {
+      payload.theme = value as SettingsData["theme"];
+    } else if (keyString === "emailNotifications") {
+      payload.emailNotifications = Boolean(value);
+    } else if (keyString === "interviewReminders") {
+      payload.interviewReminders = Boolean(value);
+    } else if (keyString === "applicationUpdates") {
+      payload.applicationUpdates = Boolean(value);
+    }
+
+    if (Object.keys(payload).length > 0) {
+      dispatch(updateSettings(payload))
+        .unwrap()
+        .then((updatedSettings) => {
+          setSettings((previous) => ({ ...previous, ...updatedSettings }));
+        })
+        .catch(() => undefined);
+    }
   };
+
   useEffect(() => {
     const root = document.documentElement;
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");

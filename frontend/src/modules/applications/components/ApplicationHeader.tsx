@@ -7,11 +7,27 @@ import {
 } from "lucide-react";
 import Button from "../../../componenets/reusable/Button";
 import StatCard from "../../../componenets/reusable/StatCard";
-import { useState } from "react";
+import { useAppSelector } from "../../../store/hooks";
 import AddApplicationModal from "./AddApplicationModal";
+import type { ApplicationData } from "../applications.types";
 
-const ApplicationHeader = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+interface ApplicationHeaderProps {
+  isOpen: boolean;
+  onClose: () => void;
+  isEdit?: boolean;
+  initialValues?: ApplicationData | null;
+  onAddApplication: () => void;
+}
+
+const ApplicationHeader = ({
+  isOpen,
+  onClose,
+  isEdit = false,
+  initialValues = null,
+  onAddApplication,
+}: ApplicationHeaderProps) => {
+  const analytics = useAppSelector((state) => state.applications.analytics);
+
   return (
     <section className="w-full">
       {/* Header */}
@@ -31,9 +47,7 @@ const ApplicationHeader = () => {
             text="Add Application"
             icon={<Plus size={18} />}
             className="w-full sm:w-auto"
-            onClick={() => {
-              setIsModalOpen(true);
-            }}
+            onClick={onAddApplication}
           />
         </div>
       </div>
@@ -42,37 +56,39 @@ const ApplicationHeader = () => {
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           title="Total Applications"
-          value={24}
-          subtitle="+3 this week"
+          value={analytics?.totalApplications ?? 0}
+          subtitle="All recorded applications"
           icon={<BriefcaseBusiness size={20} />}
         />
 
         <StatCard
           title="Active Interviews"
-          value={5}
-          subtitle="2 scheduled today"
+          value={analytics?.activeInterviews ?? 0}
+          subtitle="Interviews in progress"
           icon={<CalendarDays size={20} />}
         />
 
         <StatCard
           title="Pending Offers"
-          value={1}
-          subtitle="Expires in 4 days"
+          value={analytics?.pendingOffers ?? 0}
+          subtitle="Offers pending"
           icon={<Clock3 size={20} />}
         />
 
         <StatCard
           title="Response Rate"
-          value="42%"
-          subtitle="+5% from last month"
+          value={`${analytics?.responseRate ?? 0}%`}
+          subtitle="Applications with a response"
           icon={<TrendingUp size={20} />}
         />
       </div>
 
-      {/* Add Application Modal */}
+      {/* Add / Edit Application Modal */}
       <AddApplicationModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        isOpen={isOpen}
+        onClose={onClose}
+        isEdit={isEdit}
+        initialValues={initialValues}
       />
     </section>
   );

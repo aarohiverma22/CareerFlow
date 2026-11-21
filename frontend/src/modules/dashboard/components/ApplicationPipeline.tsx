@@ -1,11 +1,14 @@
 import { useNavigate } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
-import { applications } from "./ActionItems";
+import { useAppSelector } from "../../../store/hooks";
 import { pipelineStatuses } from "../../../utils/constants/contentConstant";
 
 const ApplicationPipeline = () => {
   const navigate = useNavigate();
-  const total = applications?.length;
+  const pipeline = useAppSelector((state) => state.dashboard.pipeline);
+  const total = pipeline
+    ? Object.values(pipeline).reduce((sum, count) => sum + count, 0)
+    : 0;
 
   return (
     <section className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
@@ -32,9 +35,7 @@ const ApplicationPipeline = () => {
 
       <div className="mt-6 space-y-5">
         {pipelineStatuses?.map((status) => {
-          const count = applications?.filter(
-            (application) => application?.status === status?.label,
-          ).length;
+          const count = pipeline?.[status.label] ?? 0;
 
           const percentage = total > 0 ? (count / total) * 100 : 0;
 
@@ -76,11 +77,7 @@ const ApplicationPipeline = () => {
         <p className="text-sm text-indigo-700">
           You have{" "}
           <span className="font-semibold">
-            {
-              applications?.filter(
-                (application) => application?.status === "Interview",
-              ).length
-            }
+            {pipeline?.Interview ?? 0}
           </span>{" "}
           applications currently in the interview stage.
         </p>

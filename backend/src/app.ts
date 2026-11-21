@@ -5,9 +5,11 @@ import { env } from "./config/env.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import applicationRoutes from "./modules/applications/application.routes.js";
 import interviewRoutes from "./modules/interview/interview.routes.js";
+import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
 import profileRoutes from "./modules/profile/profile.routes.js";
 import settingsRoutes from "./modules/settings/settings.routes.js";
 import errorMiddleware from "./middleware/error.middleware.js";
+import notFound from "./middleware/notFound.js";
 import { apiLimiter, authLimiter } from "./middleware/rateLimit.middleware.js";
 
 const app = express();
@@ -30,6 +32,7 @@ app.use("/api", apiLimiter);
 app.use("/api/auth", authRoutes);
 app.use("/api/applications", applicationRoutes);
 app.use("/api/interviews", interviewRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/settings", settingsRoutes);
 
@@ -42,12 +45,10 @@ app.get("/api/health", (_req, res) => {
 });
 
 // Unknown API endpoint
-app.use("/api", (_req, res) => {
-  res.status(404).json({
-    success: false,
-    message: "API endpoint not found.",
-  });
-});
+app.use("/api", notFound);
+
+// Unknown client route
+app.use(notFound);
 
 // Error middleware
 app.use(errorMiddleware);

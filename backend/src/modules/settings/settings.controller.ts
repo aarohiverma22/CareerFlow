@@ -1,90 +1,64 @@
-import type { Request, Response } from "express";
+import asyncHandler from "../../utils/asyncHandler.js";
+import ApiError from "../../utils/ApiError.js";
 import Settings from "./settings.model.js";
 import { updateSettingsSchema } from "./settings.validation.js";
 
-type AuthenticatedRequest = Request & { userId?: string };
+const toFieldErrors = (
+  issues: { path: (string | number | symbol)[]; message: string }[],
+) =>
+  issues.map((issue) => ({
+    field: issue.path.join("."),
+    message: issue.message,
+  }));
 
-const getUserId = (req: Request, res: Response): string | undefined => {
-  const userId = (req as AuthenticatedRequest).userId;
-
-  if (!userId) {
-    res.status(401).json({
-      success: false,
-      message: "Authentication required.",
-    });
-    return undefined;
+const getUserId = (req: { userId?: string }): string => {
+  if (!req.userId) {
+    throw new ApiError(401, "Authentication required.");
   }
 
-  return userId;
+  return req.userId;
 };
 
-export const getSettings = async (
-  req: Request,
-  res: Response,
-): Promise<void> => {
-  const userId = getUserId(req, res);
-  if (!userId) return;
+export const getSettings = asyncHandler(async (req, res) => {
+  const userId = getUserId(req);
 
-  try {
-    const settings = await Settings.findOneAndUpdate(
-      { userId },
-      { $setOnInsert: { userId } },
-      { upsert: true, new: true, setDefaultsOnInsert: true },
-    ).lean();
+  const settings = await Settings.findOneAndUpdate(
+    { userId },
+    { $setOnInsert: { userId } },
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
+  ).lean();
 
-    res.status(200).json({ success: true, data: settings });
-  } catch (error) {
-    console.error("Get settings failed:", error);
-    res.status(500).json({
-      success: false,
-      message: "Unable to fetch settings.",
-    });
-  }
-};
+  res.status(200).json({
+    success: true,
+    data: settings,
+  });
+});
 
-export const updateSettings = async (
-  req: Request,
-  res: Response,
-): Promise<void> => {
-  const userId = getUserId(req, res);
-  if (!userId) return;
-
+export const updateSettings = asyncHandler(async (req, res) => {
+  const userId = getUserId(req);
   const parsed = updateSettingsSchema.safeParse(req.body);
 
   if (!parsed.success) {
-    res.status(400).json({
-      success: false,
-      message: "Validation failed.",
-      errors: parsed.error.issues,
-    });
-    return;
+    throw new ApiError(400, "Validation failed.", true, toFieldErrors(parsed.error.issues));
   }
 
-  try {
-    const settings = await Settings.findOneAndUpdate(
-      { userId },
-      {
-        $set: parsed.data,
-        $setOnInsert: { userId },
-      },
-      {
-        upsert: true,
-        new: true,
-        runValidators: true,
-        setDefaultsOnInsert: true,
-      },
-    ).lean();
+  const settings = await Settings.findOneAndUpdate(
+    { userId },
+    {
+      $set: parsed.data,
+      $setOnInsert: { userId },
+    },
+    {
+      upsert: true,
+      returnDocument: "after",
+      runValidators: true,
+      setDefaultsOnInsert: true,
+    },
+  ).lean();
 
-    res.status(200).json({
-      success: true,
-      message: "Settings updated successfully.",
-      data: settings,
-    });
-  } catch (error) {
-    console.error("Update settings failed:", error);
-    res.status(500).json({
-      success: false,
-      message: "Unable to update settings.",
-    });
-  }
-};
+  res.status(200).json({
+    success: true,
+    message: "Settings updated successfully.",
+    data: settings,
+  });
+});

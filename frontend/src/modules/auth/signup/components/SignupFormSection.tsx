@@ -1,13 +1,17 @@
 import { useNavigate } from "react-router-dom";
-import { Formik, Form } from "formik";
+import { Formik, Form, type FormikHelpers } from "formik";
 import { jobIcon } from "../../../../assets";
 import Input from "../../../../componenets/reusable/Input";
 import Button from "../../../../componenets/reusable/Button";
 import { SIGNUP_CONTENT } from "../../../../utils/constants/contentConstant";
 import { signupValidationSchema } from "../../../../utils/validations/loginValidation";
+import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
+import { signupUser } from "../../../../modules/auth/auth.thunk";
 
 const SignupFormSection = () => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const { isLoading } = useAppSelector((state) => state.auth);
 
   const initialValues = {
     fullName: "",
@@ -15,11 +19,27 @@ const SignupFormSection = () => {
     password: "",
   };
 
-  const handleSubmit = (values: typeof initialValues) => {
-    console.log("Signup values:", values);
+  const handleSubmit = async (
+    values: typeof initialValues,
+    { setSubmitting }: FormikHelpers<typeof initialValues>,
+  ) => {
+    setSubmitting(true);
 
-    // API call will go here
-    // navigate("/login");
+    try {
+      await dispatch(
+        signupUser({
+          name: values.fullName,
+          email: values.email,
+          password: values.password,
+        }),
+      ).unwrap();
+
+      navigate("/login");
+    } catch {
+      // Errors are surfaced through the auth slice state.
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -99,6 +119,7 @@ const SignupFormSection = () => {
                   text="Create Account"
                   buttonClassName="w-full"
                   wrapperClassName="w-full"
+                  disabled={isLoading}
                 />
               </div>
 

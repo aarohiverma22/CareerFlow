@@ -1,11 +1,17 @@
 import { ArrowRight, BriefcaseBusiness } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { applications } from "./ActionItems";
 import GenericTable, {
   type Column,
 } from "../../../componenets/reusable/GenericTable";
+import { useAppSelector } from "../../../store/hooks";
 
-type ApplicationRecord = (typeof applications)[number];
+interface RecentApplicationRow {
+  id: string;
+  company: string;
+  jobTitle: string;
+  status: string;
+  dateApplied: string;
+}
 
 const statusStyles: Record<string, string> = {
   Applied: "bg-indigo-50 text-indigo-700",
@@ -18,10 +24,20 @@ const statusStyles: Record<string, string> = {
 
 const RecentApplications = () => {
   const navigate = useNavigate();
+  const recentApplications = useAppSelector(
+    (state) => state.dashboard.recentApplications,
+  );
 
-  const recentApplications = [...applications]
+  const recentApplicationRows: RecentApplicationRow[] = [...recentApplications]
     .sort((a, b) => b.dateApplied.localeCompare(a.dateApplied))
-    .slice(0, 5);
+    .slice(0, 5)
+    .map((application) => ({
+      id: application._id,
+      company: application.company,
+      jobTitle: application.jobTitle,
+      status: application.status,
+      dateApplied: application.dateApplied,
+    }));
 
   const formatDate = (date: string): string => {
     return new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", {
@@ -31,7 +47,7 @@ const RecentApplications = () => {
     });
   };
 
-  const columns: Column<ApplicationRecord>[] = [
+  const columns: Column<RecentApplicationRow>[] = [
     {
       key: "company",
       header: "Company / Role",
@@ -90,7 +106,7 @@ const RecentApplications = () => {
         </button>
       </div>
 
-      {recentApplications.length === 0 ? (
+      {recentApplicationRows.length === 0 ? (
         <div className="py-10 text-center">
           <BriefcaseBusiness size={32} className="mx-auto text-gray-400" />
 
@@ -104,9 +120,9 @@ const RecentApplications = () => {
         </div>
       ) : (
         <div className="mt-5">
-          <GenericTable<ApplicationRecord>
+          <GenericTable<RecentApplicationRow>
             columns={columns}
-            data={recentApplications}
+            data={recentApplicationRows}
             emptyMessage="No recent applications found."
           />
         </div>

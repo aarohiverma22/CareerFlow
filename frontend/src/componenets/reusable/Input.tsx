@@ -1,4 +1,6 @@
+import { useState } from "react";
 import type { InputHTMLAttributes, ChangeEvent } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { INPUT_REGEX } from "../../utils/constants/InputRegex";
 
 type ValidationType = "alpha" | "numeric" | "alphanumeric";
@@ -31,6 +33,9 @@ const Input = ({
   onChange,
   ...inputProps
 }: InputProps) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const isPasswordField = inputProps.type === "password";
+
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     let value = e.target.value;
 
@@ -78,12 +83,26 @@ const Input = ({
         </label>
       )}
 
-      <input
-        {...inputProps}
-        required={required}
-        onChange={handleChange}
-        className={`w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/20 ${inputClassName}`}
-      />
+      <div className="relative">
+        <input
+          {...inputProps}
+          type={isPasswordField && showPassword ? "text" : inputProps.type}
+          required={required}
+          onChange={handleChange}
+          className={`w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-[#4F46E5] focus:ring-2 focus:ring-[#4F46E5]/20 ${inputClassName}`}
+        />
+
+        {isPasswordField && (
+          <button
+            type="button"
+            onClick={() => setShowPassword((previous) => !previous)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 transition hover:text-gray-700"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+          >
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        )}
+      </div>
     </div>
   );
 };

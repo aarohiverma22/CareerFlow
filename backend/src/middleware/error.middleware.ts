@@ -16,13 +16,19 @@ const errorMiddleware = (
 
   let statusCode = 500;
   let message = "Internal server error.";
+  let errors: { field: string; message: string }[] | undefined;
 
   if (error instanceof ApiError) {
     statusCode = error.statusCode;
     message = error.message;
+    errors = error.errors;
   } else if (error instanceof ZodError) {
     statusCode = 400;
-    message = "Request validation failed.";
+    message = "Validation failed.";
+    errors = error.issues.map((issue) => ({
+      field: issue.path.join("."),
+      message: issue.message,
+    }));
   } else if (error instanceof mongoose.Error.ValidationError) {
     statusCode = 400;
     message = "Invalid data provided.";
@@ -48,6 +54,7 @@ const errorMiddleware = (
   res.status(statusCode).json({
     success: false,
     message,
+    ...(errors ? { errors } : {}),
     ...(env.nodeEnv !== "production" && error instanceof Error
       ? { debugMessage: error.message }
       : {}),
