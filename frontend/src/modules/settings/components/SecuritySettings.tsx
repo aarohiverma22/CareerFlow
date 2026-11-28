@@ -8,7 +8,7 @@ import { securitySettingsValidationSchema } from "../../../utils/validations/set
 import Input from "../../../componenets/reusable/Input";
 import Button from "../../../componenets/reusable/Button";
 import SettingsSection from "./SettingsSection";
-import { changePasswordUser, logoutUser } from "../../auth/auth.thunk";
+import { changePasswordUser, logoutUser } from "../../auth/features/LoginThunk";
 
 const initialValues: PasswordValues = {
   currentPassword: "",
@@ -24,7 +24,9 @@ const SecuritySettings = () => {
   const [message, setMessage] = useState("");
 
   const handleLogout = async () => {
-    await dispatch(logoutUser({ refreshToken: refreshToken ?? "" })).unwrap().catch(() => undefined);
+    await dispatch(logoutUser({ refreshToken: refreshToken ?? "" }))
+      .unwrap()
+      .catch(() => undefined);
     navigate("/login");
   };
 
@@ -78,7 +80,14 @@ const SecuritySettings = () => {
               }
             }}
           >
-            {({ values, errors, touched, handleChange, handleBlur, isSubmitting }) => (
+            {({
+              values,
+              errors,
+              touched,
+              handleChange,
+              handleBlur,
+              isSubmitting,
+            }) => (
               <Form className="flex flex-col gap-4">
                 <Input
                   label="Current Password"
@@ -87,7 +96,9 @@ const SecuritySettings = () => {
                   value={values.currentPassword}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  error={touched.currentPassword ? errors.currentPassword : undefined}
+                  error={
+                    touched.currentPassword ? errors.currentPassword : undefined
+                  }
                   required
                 />
 
@@ -109,7 +120,9 @@ const SecuritySettings = () => {
                   value={values.confirmPassword}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  error={touched.confirmPassword ? errors.confirmPassword : undefined}
+                  error={
+                    touched.confirmPassword ? errors.confirmPassword : undefined
+                  }
                   required
                 />
 

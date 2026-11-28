@@ -5,14 +5,20 @@ import { useAppSelector } from "../../../store/hooks";
 const UpcomingInterviews = () => {
   const navigate = useNavigate();
   const upcomingInterviews = useAppSelector(
-    (state) => state.dashboard.upcomingInterviews,
+    (state) => state?.dashboard?.upcomingInterviews,
   );
 
   const sortedInterviews = [...upcomingInterviews].sort((a, b) =>
     b.scheduledAt.localeCompare(a.scheduledAt),
   );
   const formatDate = (date: string) => {
-    return new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", {
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "—";
+    }
+
+    return parsedDate.toLocaleDateString("en-IN", {
       day: "2-digit",
       month: "short",
     });
@@ -76,9 +82,7 @@ const UpcomingInterviews = () => {
                   {interview.company}
                 </p>
 
-                <p className="mt-2 text-xs text-gray-500">
-                  {interview.type}
-                </p>
+                <p className="mt-2 text-xs text-gray-500">{interview.type}</p>
 
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-500">
                   <span className="inline-flex items-center gap-1">

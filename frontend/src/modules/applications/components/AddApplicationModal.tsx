@@ -2,12 +2,18 @@ import { useEffect } from "react";
 import { Formik, Form } from "formik";
 import { X } from "lucide-react";
 import { addApplicationValidationSchema } from "../../../utils/validations/addApplicationValidation";
-import type { ApplicationData, ApplicationStatus } from "../applications.types";
 import { useAppDispatch } from "../../../store/hooks";
-import { createApplication, updateApplication } from "../applications.thunk";
 
 import Button from "../../../componenets/reusable/Button";
 import Input from "../../../componenets/reusable/Input";
+import type {
+  ApplicationData,
+  ApplicationStatus,
+} from "../../../api/applicationsApi";
+import {
+  createApplication,
+  updateApplication,
+} from "../features/ApplicationThunk";
 
 interface AddApplicationModalProps {
   isOpen: boolean;
@@ -41,17 +47,19 @@ const getInitialValues = (): ApplicationFormData => ({
 });
 
 const toFormValues = (application: ApplicationData): ApplicationFormData => ({
-  company: application.company ?? "",
-  jobTitle: application.jobTitle ?? "",
-  status: application.status ?? "Applied",
-  dateApplied: application.dateApplied
-    ? application.dateApplied.split("T")[0]
+  company: application?.company ?? "",
+  jobTitle: application?.jobTitle ?? "",
+  status: application?.status ?? "Applied",
+  dateApplied: application?.dateApplied
+    ? application?.dateApplied.split("T")[0]
     : new Date().toISOString().split("T")[0],
-  location: application.location ?? "",
-  salaryMin: application.salaryMin != null ? String(application.salaryMin) : "",
-  salaryMax: application.salaryMax != null ? String(application.salaryMax) : "",
-  jobUrl: application.jobUrl ?? "",
-  notes: application.notes ?? "",
+  location: application?.location ?? "",
+  salaryMin:
+    application?.salaryMin != null ? String(application?.salaryMin) : "",
+  salaryMax:
+    application?.salaryMax != null ? String(application?.salaryMax) : "",
+  jobUrl: application?.jobUrl ?? "",
+  notes: application?.notes ?? "",
 });
 
 const AddApplicationModal = ({
@@ -125,7 +133,9 @@ const AddApplicationModal = ({
 
         <Formik
           initialValues={
-            isEdit && initialValues ? toFormValues(initialValues) : getInitialValues()
+            isEdit && initialValues
+              ? toFormValues(initialValues)
+              : getInitialValues()
           }
           validationSchema={addApplicationValidationSchema}
           enableReinitialize
@@ -136,8 +146,12 @@ const AddApplicationModal = ({
               status: values.status as ApplicationStatus,
               dateApplied: values.dateApplied,
               location: values.location || undefined,
-              salaryMin: values.salaryMin ? Number(values.salaryMin) : undefined,
-              salaryMax: values.salaryMax ? Number(values.salaryMax) : undefined,
+              salaryMin: values.salaryMin
+                ? Number(values.salaryMin)
+                : undefined,
+              salaryMax: values.salaryMax
+                ? Number(values.salaryMax)
+                : undefined,
               jobUrl: values.jobUrl || undefined,
               notes: values.notes || undefined,
             };

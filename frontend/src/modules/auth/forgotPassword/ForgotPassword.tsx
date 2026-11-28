@@ -3,7 +3,7 @@ import { Formik, Form } from "formik";
 import Input from "../../../componenets/reusable/Input";
 import Button from "../../../componenets/reusable/Button";
 import { useAppDispatch } from "../../../store/hooks";
-import { forgotPasswordUser } from "../auth.thunk";
+import { forgotPasswordUser } from "../features/LoginThunk";
 import { forgotPasswordSchema } from "../../../utils/validations/forgotPasswordValidation";
 
 const ForgotPassword = () => {
@@ -23,8 +23,8 @@ const ForgotPassword = () => {
         {emailSent ? (
           <div className="mt-6">
             <p className="text-sm text-gray-700">
-              If an account exists for that email, a password reset link has been
-              sent.
+              If an account exists for that email, a password reset link has
+              been sent.
             </p>
 
             <Button
@@ -41,7 +41,9 @@ const ForgotPassword = () => {
               setSubmitting(true);
 
               try {
-                await dispatch(forgotPasswordUser({ email: values.email })).unwrap();
+                await dispatch(
+                  forgotPasswordUser({ email: values.email }),
+                ).unwrap();
                 setEmailSent(true);
               } catch {
                 // Error is surfaced through the auth slice state.
@@ -50,7 +52,14 @@ const ForgotPassword = () => {
               }
             }}
           >
-            {({ values, errors, touched, handleChange, handleBlur, isSubmitting }) => (
+            {({
+              values,
+              errors,
+              touched,
+              handleChange,
+              handleBlur,
+              isSubmitting,
+            }) => (
               <Form className="mt-6 flex flex-col gap-5">
                 <Input
                   label="Email Address"
@@ -64,7 +73,11 @@ const ForgotPassword = () => {
                   required
                 />
 
-                <Button text="Send Reset Link" type="submit" disabled={isSubmitting} />
+                <Button
+                  text="Send Reset Link"
+                  type="submit"
+                  disabled={isSubmitting}
+                />
 
                 <Button
                   text="Back to Login"

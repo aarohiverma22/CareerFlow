@@ -4,19 +4,23 @@ import CalendarHeader from "./components/CalendarHeader";
 import InterviewFormModal from "../interviews/components/InterviewFormModal";
 import { useAppDispatch } from "../../store/hooks";
 import { fetchCalendarEvents } from "./features/CalendarThunk";
-import { fetchInterviews, fetchInterviewAnalytics } from "../interviews/interviews.thunk";
+import {
+  fetchInterviews,
+  fetchInterviewAnalytics,
+} from "../interviews/features/InterviewThunk";
 import {
   fetchDashboardAnalytics,
   fetchDashboardPipeline,
   fetchUpcomingInterviews,
   fetchRecentApplications,
-} from "../dashboard/dashboard.thunk";
-import type { InterviewData } from "../interviews/interviews.types";
+} from "../dashboard/features/DashboardThunk";
+import type { InterviewData } from "../../api/interviewsApi";
 
 const Calendar = () => {
   const dispatch = useAppDispatch();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingInterview, setEditingInterview] = useState<InterviewData | null>(null);
+  const [editingInterview, setEditingInterview] =
+    useState<InterviewData | null>(null);
 
   useEffect(() => {
     dispatch(fetchCalendarEvents());

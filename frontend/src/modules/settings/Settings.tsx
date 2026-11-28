@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { useAppDispatch } from "../../store/hooks";
-import { fetchSettings, updateSettings } from "./settings.thunk";
-import type { SettingsData } from "./settings.types";
 import type { SettingsState } from "../../utils/types/settingsTypes";
 import SettingsHeader from "./components/SettingsHeader";
 import NotificationSettings from "./components/NotificationSettings";
 import AppearanceSettings from "./components/AppearanceSettings";
 import PrivacySettings from "./components/PrivacySettings";
 import SecuritySettings from "./components/SecuritySettings";
+import { fetchSettings, updateSettings } from "./features/SettingsThunk";
+import type { SettingsData } from "../../api/settingsApi";
 
 const initialSettings: SettingsState = {
   emailNotifications: true,

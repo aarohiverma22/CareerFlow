@@ -1,6 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { fetchInterviews } from "../../interviews/interviews.thunk";
-import type { InterviewData } from "../../interviews/interviews.types";
+import { fetchInterviews } from "../../interviews/features/InterviewThunk";
+import type { InterviewData } from "../../../api/interviewsApi";
 
 export interface CalendarEvent {
   id: string;
@@ -16,9 +16,14 @@ export const fetchCalendarEvents = createAsyncThunk<
 
   const interviews: InterviewData[] = result.data;
 
-  return interviews.map((interview) => ({
-    id: interview._id,
-    title: interview.title,
-    start: interview.scheduledAt ? interview.scheduledAt.split("T")[0] : "",
-  }));
+  return interviews
+    .filter((interview) => Boolean(interview.scheduledAt))
+    .map((interview) => ({
+      id: interview._id,
+      title: interview.title,
+      start: interview.scheduledAt as string,
+      end: new Date(
+        new Date(interview.scheduledAt as string).getTime() + (interview.durationMinutes ?? 30) * 60 * 1000,
+      ).toISOString(),
+    }));
 });

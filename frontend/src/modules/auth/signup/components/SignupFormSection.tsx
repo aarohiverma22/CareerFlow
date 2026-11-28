@@ -6,7 +6,7 @@ import Button from "../../../../componenets/reusable/Button";
 import { SIGNUP_CONTENT } from "../../../../utils/constants/contentConstant";
 import { signupValidationSchema } from "../../../../utils/validations/loginValidation";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
-import { signupUser } from "../../../../modules/auth/auth.thunk";
+import { signupUser } from "../../features/LoginThunk";
 
 const SignupFormSection = () => {
   const navigate = useNavigate();

@@ -17,6 +17,8 @@ const GenericTable = <T extends object>({
   data,
   emptyMessage = "No data available",
 }: GenericTableProps<T>) => {
+  const safeData = data ?? [];
+
   return (
     <div className="w-full overflow-x-auto rounded-xl border border-gray-200 bg-white">
       <table className="w-full min-w-max border-collapse text-left">
@@ -34,8 +36,8 @@ const GenericTable = <T extends object>({
         </thead>
 
         <tbody>
-          {data.length > 0 ? (
-            data.map((row, rowIndex) => (
+          {safeData.length > 0 ? (
+            safeData.map((row, rowIndex) => (
               <tr
                 key={rowIndex}
                 className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50"

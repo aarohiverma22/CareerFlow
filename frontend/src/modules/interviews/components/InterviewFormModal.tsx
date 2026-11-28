@@ -1,20 +1,20 @@
 import { useEffect } from "react";
 import { Formik, Form } from "formik";
 import { X } from "lucide-react";
-import {
+import { useAppDispatch } from "../../../store/hooks";
+import { interviewValidationSchema } from "../../../utils/validations/interviewValidation";
+import Button from "../../../componenets/reusable/Button";
+import Input from "../../../componenets/reusable/Input";
+import type {
   INTERVIEW_STATUSES,
   INTERVIEW_TYPES,
-  type InterviewData,
-} from "../interviews.types";
-import { useAppDispatch } from "../../../store/hooks";
+  InterviewData,
+} from "../../../api/interviewsApi";
 import {
   createInterview,
   deleteInterview,
   updateInterview,
-} from "../interviews.thunk";
-import { interviewValidationSchema } from "../../../utils/validations/interviewValidation";
-import Button from "../../../componenets/reusable/Button";
-import Input from "../../../componenets/reusable/Input";
+} from "../features/InterviewThunk";
 
 interface InterviewFormModalProps {
   isOpen: boolean;
@@ -60,7 +60,9 @@ const toFormValues = (interview: InterviewData): InterviewFormValues => ({
     ? new Date(interview.scheduledAt).toISOString().split("T")[0]
     : "",
   durationMinutes:
-    interview.durationMinutes != null ? String(interview.durationMinutes) : "60",
+    interview.durationMinutes != null
+      ? String(interview.durationMinutes)
+      : "60",
   location: interview.location ?? "",
   meetingUrl: interview.meetingUrl ?? "",
   interviewerName: interview.interviewerName ?? "",
@@ -139,12 +141,19 @@ const InterviewFormModal = ({
         </div>
 
         <Formik<InterviewFormValues>
-          initialValues={isEdit && initialValues ? toFormValues(initialValues) : getInitialValues()}
+          initialValues={
+            isEdit && initialValues
+              ? toFormValues(initialValues)
+              : getInitialValues()
+          }
           validationSchema={interviewValidationSchema}
           enableReinitialize
           onSubmit={async (values, { resetForm }) => {
             const payload = {
-              applicationId: isEdit && initialValues ? initialValues.applicationId ?? null : null,
+              applicationId:
+                isEdit && initialValues
+                  ? (initialValues.applicationId ?? null)
+                  : null,
               title: values.title,
               company: values.company,
               type: values.type as (typeof INTERVIEW_TYPES)[number],
@@ -171,7 +180,14 @@ const InterviewFormModal = ({
             onClose();
           }}
         >
-          {({ values, errors, touched, handleChange, handleBlur, isSubmitting }) => (
+          {({
+            values,
+            errors,
+            touched,
+            handleChange,
+            handleBlur,
+            isSubmitting,
+          }) => (
             <Form className="overflow-y-auto">
               <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-6">
                 {/* Title */}
@@ -249,7 +265,11 @@ const InterviewFormModal = ({
                     value={values.durationMinutes}
                     onChange={handleChange}
                     onBlur={handleBlur}
-                    error={touched.durationMinutes ? errors.durationMinutes : undefined}
+                    error={
+                      touched.durationMinutes
+                        ? errors.durationMinutes
+                        : undefined
+                    }
                     min="5"
                   />
                 </div>
@@ -290,7 +310,11 @@ const InterviewFormModal = ({
                     value={values.interviewerName}
                     onChange={handleChange}
                     onBlur={handleBlur}
-                    error={touched.interviewerName ? errors.interviewerName : undefined}
+                    error={
+                      touched.interviewerName
+                        ? errors.interviewerName
+                        : undefined
+                    }
                   />
                 </div>
 
@@ -312,7 +336,9 @@ const InterviewFormModal = ({
                     placeholder="Add any notes about this interview"
                     rows={4}
                     className={`w-full resize-none rounded-lg border px-3 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 ${
-                      touched.notes && errors.notes ? "border-red-500" : "border-gray-300"
+                      touched.notes && errors.notes
+                        ? "border-red-500"
+                        : "border-gray-300"
                     }`}
                   />
 
@@ -330,7 +356,9 @@ const InterviewFormModal = ({
                     type="button"
                     buttonClassName="!bg-red-50 !text-red-600 hover:!bg-red-100"
                     onClick={async () => {
-                      await dispatch(deleteInterview(initialValues._id as string)).unwrap();
+                      await dispatch(
+                        deleteInterview(initialValues._id as string),
+                      ).unwrap();
                       onDeleted?.();
                     }}
                   />

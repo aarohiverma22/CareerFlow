@@ -8,9 +8,9 @@ import { useAppDispatch } from "../../store/hooks";
 import {
   fetchDashboardAnalytics,
   fetchDashboardPipeline,
-  fetchUpcomingInterviews,
   fetchRecentApplications,
-} from "./dashboard.thunk";
+  fetchUpcomingInterviews,
+} from "./features/DashboardThunk";
 
 const Dashboard = () => {
   const dispatch = useAppDispatch();

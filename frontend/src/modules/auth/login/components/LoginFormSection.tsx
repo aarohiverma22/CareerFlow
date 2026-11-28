@@ -5,7 +5,7 @@ import { Formik, Form, type FormikHelpers } from "formik";
 import { jobIcon } from "../../../../assets";
 import { loginValidationSchema } from "../../../../utils/validations/loginValidation";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
-import { loginUser } from "../../../../modules/auth/auth.thunk";
+import { loginUser } from "../../../../modules/auth/features/LoginThunk";
 import { setStoredToken, setStoredRefreshToken } from "../../../../api/client";
 import Input from "../../../../componenets/reusable/Input";
 import Button from "../../../../componenets/reusable/Button";

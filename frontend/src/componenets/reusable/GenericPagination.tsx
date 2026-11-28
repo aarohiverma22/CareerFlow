@@ -61,10 +61,12 @@ const Pagination = ({
   const isDisabled = disabled || loading;
   const safePage = Math.min(Math.max(page, 1), totalPages);
   const [pageInput, setPageInput] = useState(String(safePage));
+  const [syncedPage, setSyncedPage] = useState(safePage);
 
-  useEffect(() => {
+  if (safePage !== syncedPage) {
+    setSyncedPage(safePage);
     setPageInput(String(safePage));
-  }, [safePage]);
+  }
 
   const pages = useMemo(() => {
     const result: (number | "...")[] = [];

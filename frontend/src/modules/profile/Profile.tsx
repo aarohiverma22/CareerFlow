@@ -6,10 +6,10 @@ import PersonalInformation from "./components/PersonalInformation";
 import ProfessionalInformation from "./components/ProfessionalInformation";
 import SocialLinks from "./components/SocialLinks";
 import { useAppDispatch } from "../../store/hooks";
-import { fetchProfile, updateProfile } from "./profile.thunk";
-import type { ProfileData } from "./profile.types";
 import { profileValidationSchema } from "../../utils/validations/profileValidation";
 import type { ProfileFormValues } from "../../utils/types/profileTypes";
+import type { ProfileData } from "../../api/profileApi";
+import { fetchProfile, updateProfile } from "./features/ProfileThunk";
 
 const initialValues: ProfileFormValues = {
   fullName: "Aarohi Verma",
@@ -20,7 +20,8 @@ const initialValues: ProfileFormValues = {
   experience: "1+ year",
   workMode: "Hybrid",
   preferredLocation: "Gurgaon / Noida",
-  skills: "React, TypeScript, JavaScript, HTML, CSS, Bootstrap, Node.js, Express, Mongo DB",
+  skills:
+    "React, TypeScript, JavaScript, HTML, CSS, Bootstrap, Node.js, Express, Mongo DB",
   linkedIn: "https://www.linkedin.com/in/aarohi-verma-839a56259/",
   github: "https://github.com/aarohiverma22",
   portfolio: "",

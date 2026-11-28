@@ -1,6 +1,14 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { createInterview, deleteInterview, fetchInterviews, fetchInterviewAnalytics, updateInterview } from "./interviews.thunk";
-import type { InterviewData, InterviewAnalytics, Pagination } from "./interviews.types";
+import type { InterviewData } from "../../../api/interviewsApi";
+import type { Pagination } from "../../../api/client";
+import type { InterviewAnalytics } from "../../../utils/types/interviewTypes";
+import {
+  createInterview,
+  deleteInterview,
+  fetchInterviewAnalytics,
+  fetchInterviews,
+  updateInterview,
+} from "./InterviewThunk";
 
 interface InterviewsState {
   interviews: InterviewData[];
@@ -46,7 +54,8 @@ const interviewsSlice = createSlice({
         state.analytics = action.payload;
       })
       .addCase(fetchInterviewAnalytics.rejected, (state, action) => {
-        state.error = action.error?.message ?? "Unable to fetch interviews analytics.";
+        state.error =
+          action.error?.message ?? "Unable to fetch interviews analytics.";
       })
       .addCase(updateInterview.fulfilled, () => initialState)
       .addCase(updateInterview.rejected, (state, action) => {

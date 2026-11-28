@@ -9,7 +9,7 @@ import Button from "../../../componenets/reusable/Button";
 import StatCard from "../../../componenets/reusable/StatCard";
 import { useAppSelector } from "../../../store/hooks";
 import AddApplicationModal from "./AddApplicationModal";
-import type { ApplicationData } from "../applications.types";
+import type { ApplicationData } from "../../../api/applicationsApi";
 
 interface ApplicationHeaderProps {
   isOpen: boolean;
@@ -26,7 +26,7 @@ const ApplicationHeader = ({
   initialValues = null,
   onAddApplication,
 }: ApplicationHeaderProps) => {
-  const analytics = useAppSelector((state) => state.applications.analytics);
+  const analytics = useAppSelector((state) => state?.applications?.analytics);
 
   return (
     <section className="w-full">

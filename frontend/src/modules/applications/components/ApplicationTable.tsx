@@ -1,8 +1,10 @@
 import { Pencil, Trash2 } from "lucide-react";
-import GenericTable, { type Column } from "../../../componenets/reusable/GenericTable";
+import GenericTable, {
+  type Column,
+} from "../../../componenets/reusable/GenericTable";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
-import { deleteApplication } from "../applications.thunk";
-import type { ApplicationData } from "../applications.types";
+import { deleteApplication } from "../features/ApplicationThunk";
+import type { ApplicationData } from "../../../api/applicationsApi";
 
 interface ApplicationRow {
   id: string;
@@ -20,9 +22,11 @@ interface ApplicationTableProps {
 
 const ApplicationTable = ({ onEditApplication }: ApplicationTableProps) => {
   const dispatch = useAppDispatch();
-  const applications = useAppSelector((state) => state.applications.applications);
+  const applications = useAppSelector(
+    (state) => state?.applications?.applications,
+  );
 
-  const rows: ApplicationRow[] = applications.map((application) => ({
+  const rows: ApplicationRow[] = applications?.map((application) => ({
     id: application._id,
     companyRole: `${application.company} • ${application.jobTitle}`,
     status: application.status,
@@ -64,9 +68,7 @@ const ApplicationTable = ({ onEditApplication }: ApplicationTableProps) => {
       key: "actions",
       header: "Actions",
       render: (_value, row) => {
-        const application = applications.find(
-          (item) => item._id === row.id,
-        );
+        const application = applications.find((item) => item._id === row.id);
 
         if (!application) {
           return null;

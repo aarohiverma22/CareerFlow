@@ -3,7 +3,7 @@ import { Formik, Form } from "formik";
 import Input from "../../../componenets/reusable/Input";
 import Button from "../../../componenets/reusable/Button";
 import { useAppDispatch } from "../../../store/hooks";
-import { resetPasswordUser } from "../auth.thunk";
+import { resetPasswordUser } from "../features/LoginThunk";
 import { resetPasswordSchema } from "../../../utils/validations/forgotPasswordValidation";
 import { useNavigate } from "react-router-dom";
 
@@ -57,7 +57,14 @@ const ResetPassword = () => {
               }
             }}
           >
-            {({ values, errors, touched, handleChange, handleBlur, isSubmitting }) => (
+            {({
+              values,
+              errors,
+              touched,
+              handleChange,
+              handleBlur,
+              isSubmitting,
+            }) => (
               <Form className="mt-6 flex flex-col gap-5">
                 <Input
                   label="Reset Token"
@@ -90,11 +97,17 @@ const ResetPassword = () => {
                   value={values.confirmPassword}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  error={touched.confirmPassword ? errors.confirmPassword : undefined}
+                  error={
+                    touched.confirmPassword ? errors.confirmPassword : undefined
+                  }
                   required
                 />
 
-                <Button text="Reset Password" type="submit" disabled={isSubmitting} />
+                <Button
+                  text="Reset Password"
+                  type="submit"
+                  disabled={isSubmitting}
+                />
 
                 <Button
                   text="Back to Login"
