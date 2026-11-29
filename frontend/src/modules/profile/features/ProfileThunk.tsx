@@ -1,20 +1,30 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import type { ProfileData } from "../../../api/profileApi";
-import { apiRequest } from "../../../api/client";
+import {
+  getProfile,
+  updateProfile as updateProfileApi,
+  type UpdateProfilePayload,
+} from "../../../api/profileApi";
 
-export const fetchProfile = createAsyncThunk<ProfileData, void>(
-  "profile/fetch",
-  async () => {
-    return await apiRequest<ProfileData>("/profile");
+export const fetchProfile = createAsyncThunk(
+  "profile/fetchProfile",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await getProfile();
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error);
+    }
   },
 );
 
-export const updateProfile = createAsyncThunk<
-  ProfileData,
-  Partial<Omit<ProfileData, "userId" | "name" | "email">>
->("profile/update", async (data) => {
-  return await apiRequest<ProfileData>("/profile", {
-    method: "PATCH",
-    body: data,
-  });
-});
+export const updateProfile = createAsyncThunk(
+  "profile/updateProfile",
+  async (data: UpdateProfilePayload, { rejectWithValue }) => {
+    try {
+      const response = await updateProfileApi(data);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error);
+    }
+  },
+);

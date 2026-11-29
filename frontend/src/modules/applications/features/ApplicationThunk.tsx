@@ -8,7 +8,7 @@ import type {
   CreateApplicationPayload,
   ListApplicationsParams,
 } from "../../../utils/types/applicationTypes";
-import { apiRequest } from "../../../api/client";
+import { apiRequest, apiRequestWithPagination } from "../../../api/client";
 
 export const createApplication = createAsyncThunk<
   ApplicationData,
@@ -28,31 +28,22 @@ export const fetchApplications = createAsyncThunk<
 >("applications/fetch", async (params) => {
   const query = new URLSearchParams();
 
-  if (params?.page) {
-    query.set("page", String(params.page));
-  }
-
-  if (params?.limit) {
-    query.set("limit", String(params.limit));
-  }
-
-  if (params?.status) {
-    query.set("status", params.status);
-  }
-
-  if (params?.search) {
-    query.set("search", params.search);
-  }
-
-  if (params?.sort) {
-    query.set("sort", params.sort);
-  }
+  if (params?.page) query.set("page", String(params.page));
+  if (params?.limit) query.set("limit", String(params.limit));
+  if (params?.status) query.set("status", params.status);
+  if (params?.search) query.set("search", params.search);
+  if (params?.sort) query.set("sort", params.sort);
 
   const queryString = query.toString();
 
-  return await apiRequest<ApplicationListData>(
+  const response = await apiRequestWithPagination<ApplicationData[]>(
     `/applications${queryString ? `?${queryString}` : ""}`,
   );
+
+  return {
+    data: response.data ?? [],
+    pagination: response.pagination!,
+  };
 });
 
 export const fetchApplicationsAnalytics = createAsyncThunk<

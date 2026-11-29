@@ -124,7 +124,7 @@ const SignupFormSection = () => {
               </div>
 
               {/* Login */}
-              <div className="mt-1 flex justify-center gap-1 text-sm">
+              <div className="mt-1 flex items-center justify-center gap-1 text-sm">
                 <span className="text-[#595C61FF]">
                   {SIGNUP_CONTENT.HAVE_ACCOUNT}
                 </span>
@@ -133,7 +133,7 @@ const SignupFormSection = () => {
                   type="button"
                   text="Login here"
                   onClick={() => navigate("/login")}
-                  buttonClassName="bg-transparent p-0 font-medium text-[#4F46E5FF] hover:underline"
+                  buttonClassName="bg-transparent p-0 font-medium !text-[#4F46E5] hover:underline"
                 />
               </div>
             </Form>

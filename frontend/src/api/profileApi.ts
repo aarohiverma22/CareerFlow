@@ -1,6 +1,7 @@
 import { apiRequest } from "./client";
 
 export interface ProfileData {
+  _id: string;
   userId: string;
   name: string;
   email: string;
@@ -11,15 +12,24 @@ export interface ProfileData {
   linkedInUrl: string;
   githubUrl: string;
   portfolioUrl: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
-export const getProfile = (): Promise<ProfileData> =>
-  apiRequest<ProfileData>("/profile");
+export interface UpdateProfilePayload {
+  phone: string;
+  location: string;
+  headline: string;
+  linkedInUrl: string;
+  githubUrl: string;
+  portfolioUrl: string;
+}
 
-export const updateProfile = (
-  data: Partial<Omit<ProfileData, "userId" | "name" | "email">>,
-): Promise<ProfileData> =>
-  apiRequest<ProfileData>("/profile", {
+export const getProfile = () =>
+  apiRequest<{ success: boolean; data: ProfileData }>("/profile");
+
+export const updateProfile = (data: UpdateProfilePayload) =>
+  apiRequest<{ success: boolean; data: ProfileData }>("/profile", {
     method: "PATCH",
     body: data,
   });

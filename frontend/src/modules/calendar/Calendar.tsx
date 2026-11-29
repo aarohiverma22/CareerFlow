@@ -41,10 +41,8 @@ const Calendar = () => {
     setIsModalOpen(true);
   };
 
-  const openEdit = (interview: unknown) => {
-    const interviewData = interview as InterviewData;
-
-    setEditingInterview(interviewData);
+  const openEdit = (interview: InterviewData) => {
+    setEditingInterview(interview);
     setIsModalOpen(true);
   };
 

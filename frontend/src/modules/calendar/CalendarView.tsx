@@ -2,21 +2,20 @@ import { useAppSelector } from "../../store/hooks";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import type { EventClickArg } from "@fullcalendar/core";
+import type { InterviewData } from "../../api/interviewsApi";
 
 interface CalendarViewProps {
-  onEventClick?: (interview: unknown) => void;
+  onEventClick?: (interview: InterviewData) => void;
 }
 
 const CalendarView = ({ onEventClick }: CalendarViewProps) => {
   const events = useAppSelector((state) => state.calendar.events);
 
   const handleEventClick = (info: EventClickArg) => {
-    const selectedEvent = events?.find(
-      (event) => event.id === info.event.id,
-    );
+    const selectedEvent = events.find((event) => event.id === info.event.id);
 
     if (selectedEvent) {
-      onEventClick?.(selectedEvent);
+      onEventClick?.(selectedEvent.interview);
     }
   };
 
@@ -29,6 +28,8 @@ const CalendarView = ({ onEventClick }: CalendarViewProps) => {
           events={events}
           height="auto"
           dayMaxEvents={3}
+          eventDisplay="block"
+          displayEventTime={false}
           eventClick={handleEventClick}
         />
       </div>

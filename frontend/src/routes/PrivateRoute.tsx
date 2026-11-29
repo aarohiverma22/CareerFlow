@@ -2,9 +2,10 @@ import { Navigate, Outlet } from "react-router-dom";
 import { useAppSelector } from "../store/hooks";
 
 const PrivateRoute = () => {
-  const token =
-    useAppSelector((state) => state?.auth?.token) ??
-    localStorage.getItem("token");
+  const reduxToken = useAppSelector((state) => state.auth.token);
+  const storedToken = localStorage.getItem("token");
+
+  const token = reduxToken || storedToken;
 
   if (!token) {
     return <Navigate to="/login" replace />;

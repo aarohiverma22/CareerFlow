@@ -17,11 +17,11 @@ const initialValues: ProfileFormValues = {
   phone: "",
   location: "India",
   jobTitle: "Software Developer",
-  experience: "1+ year",
+  experience: "1.5+ year",
   workMode: "Hybrid",
   preferredLocation: "Gurgaon / Noida",
   skills:
-    "React, TypeScript, JavaScript, HTML, CSS, Bootstrap, Node.js, Express, Mongo DB",
+    "React, TypeScript, Tailwind, JavaScript, HTML, CSS, Bootstrap, Node.js, Express, Mongo DB",
   linkedIn: "https://www.linkedin.com/in/aarohi-verma-839a56259/",
   github: "https://github.com/aarohiverma22",
   portfolio: "",

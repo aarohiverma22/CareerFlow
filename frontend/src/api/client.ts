@@ -1,7 +1,8 @@
 import type { AuthData } from "../utils/types/authTypes";
 
 const API_BASE_URL =
-  (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:5000/api";
+  (import.meta.env.VITE_API_URL as string | undefined) ??
+  "http://localhost:5000/api";
 
 const TOKEN_STORAGE_KEY = "token";
 const REFRESH_TOKEN_STORAGE_KEY = "refreshToken";
@@ -32,11 +33,7 @@ export class ApiError extends Error {
   status: number;
   errors?: FieldError[];
 
-  constructor(
-    status: number,
-    message: string,
-    errors?: FieldError[],
-  ) {
+  constructor(status: number, message: string, errors?: FieldError[]) {
     super(message);
 
     this.status = status;
@@ -81,18 +78,17 @@ const refreshAccessToken = async (): Promise<string | null> => {
       "Content-Type": "application/json",
       Authorization: `Bearer ${refreshToken}`,
     },
-  })
-    .then(async (response) => {
-      const payload = (await response.json().catch(() => null)) as
-        | ApiResponse<AuthData>
-        | null;
+  }).then(async (response) => {
+    const payload = (await response
+      .json()
+      .catch(() => null)) as ApiResponse<AuthData> | null;
 
-      if (!response.ok || !payload || payload.success === false) {
-        throw new Error(payload?.message ?? "Unable to refresh session.");
-      }
+    if (!response.ok || !payload || payload.success === false) {
+      throw new Error(payload?.message ?? "Unable to refresh session.");
+    }
 
-      return payload.data as AuthData;
-    });
+    return payload.data as AuthData;
+  });
 
   setStoredToken(authData.token);
   setStoredRefreshToken(authData.refreshToken);
@@ -121,9 +117,9 @@ export const apiRequest = async <T>(
     body: config.body ? JSON.stringify(config.body) : undefined,
   });
 
-  const payload = (await response.json().catch(() => null)) as
-    | ApiResponse<T>
-    | null;
+  const payload = (await response
+    .json()
+    .catch(() => null)) as ApiResponse<T> | null;
 
   if (!response.ok || !payload || payload.success === false) {
     if (response.status === 401) {
@@ -142,4 +138,34 @@ export const apiRequest = async <T>(
   }
 
   return payload.data as T;
+};
+
+export const apiRequestWithPagination = async <T>(
+  path: string,
+  config: RequestConfig = {},
+): Promise<ApiResponse<T>> => {
+  const token = config.token === undefined ? getStoredToken() : config.token;
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: config.method ?? "GET",
+    headers: {
+      ...(config.body ? { "Content-Type": "application/json" } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: config.body ? JSON.stringify(config.body) : undefined,
+  });
+
+  const payload = (await response
+    .json()
+    .catch(() => null)) as ApiResponse<T> | null;
+
+  if (!response.ok || !payload || payload.success === false) {
+    throw new ApiError(
+      response.status,
+      payload?.message ?? "Request failed.",
+      payload?.errors,
+    );
+  }
+
+  return payload;
 };

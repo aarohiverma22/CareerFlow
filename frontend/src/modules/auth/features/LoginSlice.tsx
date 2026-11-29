@@ -102,10 +102,10 @@ const authSlice = createSlice({
       .addCase(authThunks.refreshUser.fulfilled, (state, action) => {
         state.isLoading = false;
         const authData = action.payload;
-
         if (authData) {
           state.token = authData.token;
           state.refreshToken = authData.refreshToken;
+          state.isAuthenticated = Boolean(authData.token);
         }
       })
       .addCase(authThunks.refreshUser.rejected, (state) => {

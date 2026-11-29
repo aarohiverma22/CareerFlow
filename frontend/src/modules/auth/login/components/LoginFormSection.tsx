@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Formik, Form, type FormikHelpers } from "formik";
 
@@ -13,20 +12,12 @@ import Button from "../../../../componenets/reusable/Button";
 const LoginFormSection = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { token, isLoading, isError, error } = useAppSelector(
-    (state) => state.auth,
-  );
+  const { isLoading, isError, error } = useAppSelector((state) => state.auth);
 
   const initialValues = {
     email: "",
     password: "",
   };
-
-  useEffect(() => {
-    if (token) {
-      setStoredToken(token);
-    }
-  }, [token]);
 
   const handleSubmit = async (
     values: typeof initialValues,
@@ -37,9 +28,14 @@ const LoginFormSection = () => {
     try {
       const authData = await dispatch(loginUser(values)).unwrap();
 
+      if (!authData.token) {
+        throw new Error("Authentication token was not received.");
+      }
+
       setStoredToken(authData.token);
       setStoredRefreshToken(authData.refreshToken);
-      navigate("/dashboard");
+
+      navigate("/dashboard", { replace: true });
     } catch {
       // Errors are surfaced through the auth slice state.
     } finally {

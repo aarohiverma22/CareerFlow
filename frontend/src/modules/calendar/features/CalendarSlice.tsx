@@ -27,10 +27,14 @@ const calendarSlice = createSlice({
       .addCase(fetchCalendarEvents.fulfilled, (state, action) => {
         state.status = "succeeded";
         state.events = action.payload;
+        state.error = null;
       })
       .addCase(fetchCalendarEvents.rejected, (state, action) => {
         state.status = "failed";
-        state.error = action.error?.message ?? "Unable to fetch calendar events.";
+        state.error =
+          action.payload ??
+          action.error.message ??
+          "Unable to fetch calendar events.";
       });
   },
 });
