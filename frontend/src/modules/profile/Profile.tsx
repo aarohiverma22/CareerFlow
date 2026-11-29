@@ -11,7 +11,7 @@ import { useAppDispatch } from "../../store/hooks";
 import { profileValidationSchema } from "../../utils/validations/profileValidation";
 
 import type { ProfileFormValues } from "../../utils/types/profileTypes";
-import type { ProfileData } from "../../api/profileApi";
+import type { ProfileData } from "../../utils/types/profileTypes";
 
 import { fetchProfile, updateProfile } from "./features/ProfileThunk";
 

@@ -42,6 +42,20 @@ export interface ProfileData {
   skills?: string;
 }
 
+export interface UpdateProfilePayload {
+  phone: string;
+  location: string;
+  headline: string;
+  bio: string;
+  experience?: string;
+  workMode?: string;
+  preferredLocation?: string;
+  skills?: string;
+  linkedInUrl: string;
+  githubUrl: string;
+  portfolioUrl: string;
+}
+
 export interface ProfileState {
   profile: ProfileData | null;
   status: "idle" | "loading" | "succeeded" | "failed";

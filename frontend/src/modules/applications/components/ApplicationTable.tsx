@@ -4,7 +4,7 @@ import GenericTable, {
 } from "../../../componenets/reusable/GenericTable";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { deleteApplication, fetchApplicationsAnalytics } from "../features/ApplicationThunk";
-import type { ApplicationData } from "../../../api/applicationsApi";
+import type { ApplicationData } from "../../../utils/types/applicationTypes";
 
 interface ApplicationRow {
   id: string;

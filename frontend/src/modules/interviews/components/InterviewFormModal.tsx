@@ -9,7 +9,7 @@ import type {
   INTERVIEW_STATUSES,
   INTERVIEW_TYPES,
   InterviewData,
-} from "../../../api/interviewsApi";
+} from "../../../utils/types/interviewTypes";
 import {
   createInterview,
   deleteInterview,

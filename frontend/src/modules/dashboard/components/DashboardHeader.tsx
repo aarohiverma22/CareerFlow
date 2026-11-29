@@ -4,7 +4,9 @@ import { useAppSelector } from "../../../store/hooks";
 
 const DashboardHeader = () => {
   const navigate = useNavigate();
-  const user = useAppSelector((state) => state.auth.user);
+  const user = useAppSelector(
+    (state) => state.auth.loginData?.data?.user,
+  );
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

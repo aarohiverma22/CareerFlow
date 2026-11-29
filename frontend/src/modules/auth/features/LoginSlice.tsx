@@ -1,152 +1,133 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { AuthState } from "../../../utils/types/authTypes";
-import type { AuthUser } from "../../../api/authApi";
-import * as authThunks from "./LoginThunk";
+import { createSlice } from "@reduxjs/toolkit";
+import type {
+  ForgotPasswordResponseI,
+  LoginResponseI,
+} from "../../../utils/type/login.type";
+import {
+  changePassword,
+  forgotPasswordRequest,
+  logout,
+  refreshUser,
+  resetPassword,
+  userLogin,
+  userSignup,
+} from "./LoginThunk";
 
-const initialState: AuthState = {
-  user: null,
-  token: null,
-  refreshToken: null,
-  isAuthenticated: false,
-  isLoading: false,
-  isError: false,
+interface InitialState {
+  loginData: LoginResponseI | null;
+  forgotPasswordData: ForgotPasswordResponseI | null;
+  email: string | null;
+  loading: boolean;
+  error: string | null;
+}
+
+const initialState: InitialState = {
+  loginData: null,
+  forgotPasswordData: null,
+  email: null,
+  loading: false,
   error: null,
 };
 
 const authSlice = createSlice({
-  name: "auth",
+  name: "login",
   initialState,
   reducers: {
-    setUser: (state, action: PayloadAction<AuthUser | null>) => {
-      state.user = action.payload;
-      state.isAuthenticated = Boolean(action.payload);
-    },
-    setTokens: (
-      state,
-      action: PayloadAction<{ token: string; refreshToken: string }>,
-    ) => {
-      state.token = action.payload.token;
-      state.refreshToken = action.payload.refreshToken;
-      state.isAuthenticated = Boolean(state.user);
-    },
-    clearAuth: (state) => {
-      state.user = null;
-      state.token = null;
-      state.refreshToken = null;
-      state.isAuthenticated = false;
-    },
-    setLoading: (state, action: PayloadAction<boolean>) => {
-      state.isLoading = action.payload;
-    },
-    setError: (state, action: PayloadAction<string | null>) => {
-      state.isError = Boolean(action.payload);
-      state.error = action.payload;
+    clearAuthState: (state) => {
+      state.loginData = null;
+      state.forgotPasswordData = null;
+      state.email = null;
+      state.loading = false;
+      state.error = null;
     },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(authThunks.loginUser.pending, (state) => {
-        state.isLoading = true;
-        state.isError = false;
+      .addCase(userLogin.pending, (state) => {
+        state.loading = true;
         state.error = null;
       })
-      .addCase(authThunks.loginUser.fulfilled, (state, action) => {
-        state.isLoading = false;
-        const authData = action.payload;
-
-        if (authData) {
-          state.user = authData.user;
-          state.token = authData.token;
-          state.refreshToken = authData.refreshToken;
-          state.isAuthenticated = true;
-        }
+      .addCase(userLogin.fulfilled, (state, action) => {
+        state.loading = false;
+        state.loginData = action.payload;
       })
-      .addCase(authThunks.loginUser.rejected, (state, action) => {
-        state.isLoading = false;
-        state.isError = true;
-        state.error = action.error?.message ?? "Unable to log in.";
+      .addCase(userLogin.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error?.message ?? "Login failed.";
       })
-      .addCase(authThunks.signupUser.pending, (state) => {
-        state.isLoading = true;
-        state.isError = false;
+      .addCase(userSignup.pending, (state) => {
+        state.loading = true;
         state.error = null;
       })
-      .addCase(authThunks.signupUser.fulfilled, (state, action) => {
-        state.isLoading = false;
-        const authData = action.payload;
-
-        if (authData) {
-          state.user = authData.user;
-          state.token = authData.token;
-          state.refreshToken = authData.refreshToken;
-          state.isAuthenticated = true;
-        }
+      .addCase(userSignup.fulfilled, (state, action) => {
+        state.loading = false;
+        state.loginData = action.payload;
       })
-      .addCase(authThunks.signupUser.rejected, (state, action) => {
-        state.isLoading = false;
-        state.isError = true;
-        state.error = action.error?.message ?? "Unable to create account.";
+      .addCase(userSignup.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error?.message ?? "Signup failed.";
       })
-      .addCase(authThunks.logoutUser.fulfilled, (state) => {
-        state.isLoading = false;
-        state.user = null;
-        state.token = null;
-        state.refreshToken = null;
-        state.isAuthenticated = false;
+      .addCase(logout.pending, (state) => {
+        state.loading = true;
+        state.error = null;
       })
-      .addCase(authThunks.logoutUser.rejected, (state, action) => {
-        state.isLoading = false;
-        state.isError = true;
-        state.error = action.error?.message ?? "Unable to log out.";
+      .addCase(logout.fulfilled, (state) => {
+        state.loading = false;
+        state.loginData = null;
       })
-      .addCase(authThunks.refreshUser.fulfilled, (state, action) => {
-        state.isLoading = false;
-        const authData = action.payload;
-        if (authData) {
-          state.token = authData.token;
-          state.refreshToken = authData.refreshToken;
-          state.isAuthenticated = Boolean(authData.token);
-        }
+      .addCase(logout.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error?.message ?? "Logout failed.";
       })
-      .addCase(authThunks.refreshUser.rejected, (state) => {
-        state.isLoading = false;
-        state.isError = true;
-        state.error = "Unable to refresh session.";
+      .addCase(refreshUser.pending, (state) => {
+        state.loading = true;
+        state.error = null;
       })
-      .addCase(authThunks.forgotPasswordUser.fulfilled, () => undefined)
-      .addCase(authThunks.forgotPasswordUser.rejected, (state, action) => {
-        state.isError = true;
-        state.error =
-          action.error?.message ?? "Unable to request password reset.";
+      .addCase(refreshUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.loginData = action.payload;
       })
-      .addCase(authThunks.resetPasswordUser.fulfilled, () => undefined)
-      .addCase(authThunks.resetPasswordUser.rejected, (state, action) => {
-        state.isError = true;
+      .addCase(refreshUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error?.message ?? "Unable to refresh session.";
+      })
+      .addCase(forgotPasswordRequest.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(forgotPasswordRequest.fulfilled, (state, action) => {
+        state.loading = false;
+        state.forgotPasswordData = action.payload;
+      })
+      .addCase(forgotPasswordRequest.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error?.message ?? "Unable to request password reset.";
+      })
+      .addCase(resetPassword.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(resetPassword.fulfilled, (state) => {
+        state.loading = false;
+      })
+      .addCase(resetPassword.rejected, (state, action) => {
+        state.loading = false;
         state.error = action.error?.message ?? "Unable to reset password.";
       })
-      .addCase(authThunks.changePasswordUser.pending, (state) => {
-        state.isLoading = true;
-        state.isError = false;
+      .addCase(changePassword.pending, (state) => {
+        state.loading = true;
         state.error = null;
       })
-      .addCase(authThunks.changePasswordUser.fulfilled, (state, action) => {
-        state.isLoading = false;
-        const tokens = action.payload;
-
-        if (tokens) {
-          state.token = tokens.token;
-          state.refreshToken = tokens.refreshToken;
-        }
+      .addCase(changePassword.fulfilled, (state) => {
+        state.loading = false;
       })
-      .addCase(authThunks.changePasswordUser.rejected, (state, action) => {
-        state.isLoading = false;
-        state.isError = true;
+      .addCase(changePassword.rejected, (state, action) => {
+        state.loading = false;
         state.error = action.error?.message ?? "Unable to change password.";
       });
   },
 });
 
-export const { setUser, setTokens, clearAuth, setLoading, setError } =
-  authSlice.actions;
+export const { clearAuthState } = authSlice.actions;
 
 export default authSlice.reducer;

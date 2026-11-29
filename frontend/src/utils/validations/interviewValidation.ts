@@ -1,5 +1,5 @@
 import * as Yup from "yup";
-import { INTERVIEW_STATUSES, INTERVIEW_TYPES } from "../../api/interviewsApi";
+import { INTERVIEW_STATUSES, INTERVIEW_TYPES } from "../../utils/types/interviewTypes";
 
 export const interviewValidationSchema = Yup.object({
   title: Yup.string()

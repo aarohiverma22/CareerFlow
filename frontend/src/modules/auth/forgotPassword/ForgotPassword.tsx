@@ -3,7 +3,7 @@ import { Formik, Form } from "formik";
 import Input from "../../../componenets/reusable/Input";
 import Button from "../../../componenets/reusable/Button";
 import { useAppDispatch } from "../../../store/hooks";
-import { forgotPasswordUser } from "../features/LoginThunk";
+import { forgotPasswordRequest } from "../features/LoginThunk";
 import { forgotPasswordSchema } from "../../../utils/validations/forgotPasswordValidation";
 
 const ForgotPassword = () => {
@@ -42,7 +42,7 @@ const ForgotPassword = () => {
 
               try {
                 await dispatch(
-                  forgotPasswordUser({ email: values.email }),
+                  forgotPasswordRequest({ email: values.email }),
                 ).unwrap();
                 setEmailSent(true);
               } catch {

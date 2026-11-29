@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { ProfileData } from "../../../api/profileApi";
+import type { ProfileData } from "../../../utils/types/profileTypes";
 import { fetchProfile, updateProfile } from "./ProfileThunk";
 interface ProfileState {
   profile: ProfileData | null;

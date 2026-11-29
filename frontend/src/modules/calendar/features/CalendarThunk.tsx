@@ -1,6 +1,6 @@
-import { createAsyncThunk } from "@reduxjs/toolkit";
+import { createRequestThunk } from "../../../utils/interceptor/requestThunk";
+import type { InterviewData } from "../../../utils/types/interviewTypes";
 import { fetchInterviews } from "../../interviews/features/InterviewThunk";
-import type { InterviewData } from "../../../api/interviewsApi";
 
 export interface CalendarEvent {
   id: string;
@@ -10,28 +10,21 @@ export interface CalendarEvent {
   interview: InterviewData;
 }
 
-export const fetchCalendarEvents = createAsyncThunk<
-  CalendarEvent[],
-  void,
-  { rejectValue: string }
->("calendar/fetchEvents", async (_arg, { dispatch, rejectWithValue }) => {
-  try {
-    const result = await dispatch(
+export const fetchCalendarEvents = createRequestThunk<CalendarEvent[], void>(
+  "calendar/fetchEvents",
+  async (_arg, { dispatch }) => {
+    const interviews = await dispatch(
       fetchInterviews({
-        sort: "upcoming",
         limit: 100,
       }),
     ).unwrap();
 
-    // The nested fetchInterviews thunk already unwraps the API's data property.
-    const interviews = (result?.data ?? []) as InterviewData[];
-
     return interviews
-      .filter((interview) => {
-        if (!interview.scheduledAt) return false;
-
-        return !Number.isNaN(new Date(interview.scheduledAt).getTime());
-      })
+      .filter(
+        (interview) =>
+          interview.scheduledAt &&
+          !Number.isNaN(new Date(interview.scheduledAt).getTime()),
+      )
       .map((interview) => {
         const startDate = new Date(interview.scheduledAt);
 
@@ -47,11 +40,5 @@ export const fetchCalendarEvents = createAsyncThunk<
           interview,
         };
       });
-  } catch (error) {
-    return rejectWithValue(
-      error instanceof Error
-        ? error.message
-        : "Unable to fetch calendar events.",
-    );
-  }
-});
+  },
+);
