@@ -1,4 +1,5 @@
-import { apiRequest } from "./client";
+import { api } from "./axios";
+import type { ApiResponse } from "./client";
 
 export interface AuthUser {
   id: string;
@@ -21,54 +22,68 @@ export interface MessageData {
   message: string;
 }
 
-export const signup = (payload: {
+export const signup = async (payload: {
   name: string;
   email: string;
   password: string;
-}): Promise<AuthData> =>
-  apiRequest<AuthData>("/auth/signup", {
-    method: "POST",
-    body: payload,
-  });
+}): Promise<AuthData> => {
+  const response = await api.post<ApiResponse<AuthData>>("/auth/signup", payload);
+  return response.data.data as AuthData;
+};
 
-export const login = (payload: {
+export const login = async (payload: {
   email: string;
   password: string;
-}): Promise<AuthData> =>
-  apiRequest<AuthData>("/auth/login", {
-    method: "POST",
-    body: payload,
+}): Promise<AuthData> => {
+  const response = await api.post<ApiResponse<AuthData>>("/auth/login", payload);
+  return response.data.data as AuthData;
+};
+
+export const logout = async (refreshToken: string): Promise<null> => {
+  const response = await api.post<ApiResponse<null>>("/auth/logout", null, {
+    headers: { Authorization: `Bearer ${refreshToken}` },
   });
 
-export const logout = (refreshToken: string): Promise<null> =>
-  apiRequest<null>("/auth/logout", {
-    method: "POST",
-    token: refreshToken,
+  return response.data.data as null;
+};
+
+export const refreshToken = async (refreshToken: string): Promise<RefreshData> => {
+  const response = await api.post<ApiResponse<RefreshData>>("/auth/refresh", null, {
+    headers: { Authorization: `Bearer ${refreshToken}` },
   });
 
-export const refreshToken = (refreshToken: string): Promise<RefreshData> =>
-  apiRequest<RefreshData>("/auth/refresh", {
-    method: "POST",
-    token: refreshToken,
-  });
+  return response.data.data as RefreshData;
+};
 
-export const forgotPassword = (email: string): Promise<MessageData> =>
-  apiRequest<MessageData>("/auth/forgot-password", {
-    method: "POST",
-    body: { email },
-  });
+export const forgotPassword = async (email: string): Promise<MessageData> => {
+  const response = await api.post<ApiResponse<MessageData>>(
+    "/auth/forgot-password",
+    { email },
+  );
 
-export const resetPassword = (token: string, password: string): Promise<MessageData> =>
-  apiRequest<MessageData>("/auth/reset-password", {
-    method: "POST",
-    body: { token, password },
-  });
+  return response.data.data as MessageData;
+};
 
-export const changePassword = (data: {
+export const resetPassword = async (
+  token: string,
+  password: string,
+): Promise<MessageData> => {
+  const response = await api.post<ApiResponse<MessageData>>(
+    "/auth/reset-password",
+    { token, password },
+  );
+
+  return response.data.data as MessageData;
+};
+
+export const changePassword = async (data: {
   currentPassword: string;
   newPassword: string;
-}): Promise<RefreshData> =>
-  apiRequest<RefreshData>("/auth/change-password", {
-    method: "POST",
-    body: data,
-  });
+}): Promise<RefreshData> => {
+  const response = await api.post<ApiResponse<RefreshData>>(
+    "/auth/change-password",
+    data,
+  );
+
+  return response.data.data as RefreshData;
+};

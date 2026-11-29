@@ -1,11 +1,14 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
+import type { ApiResponse } from "../../../api/client";
 import type { SettingsData } from "../../../api/settingsApi";
-import { apiRequest } from "../../../api/client";
+import { api } from "../../../api/axios";
 
 export const fetchSettings = createAsyncThunk<SettingsData, void>(
   "settings/fetch",
   async () => {
-    return await apiRequest<SettingsData>("/settings");
+    const response = await api.get<ApiResponse<SettingsData>>("/settings");
+
+    return response.data.data as SettingsData;
   },
 );
 
@@ -13,8 +16,7 @@ export const updateSettings = createAsyncThunk<
   SettingsData,
   Partial<SettingsData>
 >("settings/update", async (data) => {
-  return await apiRequest<SettingsData>("/settings", {
-    method: "PATCH",
-    body: data,
-  });
+  const response = await api.patch<ApiResponse<SettingsData>>("/settings", data);
+
+  return response.data.data as SettingsData;
 });

@@ -24,6 +24,8 @@ const Calendar = () => {
 
   useEffect(() => {
     dispatch(fetchCalendarEvents());
+    dispatch(fetchInterviews());
+    dispatch(fetchInterviewAnalytics());
   }, [dispatch]);
 
   const refreshAfterInterviewChange = () => {

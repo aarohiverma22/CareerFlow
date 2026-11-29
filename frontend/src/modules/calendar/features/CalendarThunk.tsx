@@ -23,11 +23,8 @@ export const fetchCalendarEvents = createAsyncThunk<
       }),
     ).unwrap();
 
-    // apiRequest currently unwraps the API's data property.
-    // Therefore, result may already be an array.
-    const interviews = (
-      Array.isArray(result) ? result : (result?.data ?? [])
-    ) as InterviewData[];
+    // The nested fetchInterviews thunk already unwraps the API's data property.
+    const interviews = (result?.data ?? []) as InterviewData[];
 
     return interviews
       .filter((interview) => {

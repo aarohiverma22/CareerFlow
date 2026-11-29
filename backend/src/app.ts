@@ -10,7 +10,7 @@ import profileRoutes from "./modules/profile/profile.routes.js";
 import settingsRoutes from "./modules/settings/settings.routes.js";
 import errorMiddleware from "./middleware/error.middleware.js";
 import notFound from "./middleware/notFound.js";
-import { apiLimiter, authLimiter } from "./middleware/rateLimit.middleware.js";
+import { apiLimiter } from "./middleware/rateLimit.middleware.js";
 
 const app = express();
 
@@ -24,8 +24,6 @@ app.use(
 
 app.use(express.json({ limit: "10kb" }));
 
-// Rate limiting
-app.use("/api/auth", authLimiter);
 app.use("/api", apiLimiter);
 
 // API routes

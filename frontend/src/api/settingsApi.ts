@@ -1,4 +1,5 @@
-import { apiRequest } from "./client";
+import { api } from "./axios";
+import type { ApiResponse } from "./client";
 
 export interface SettingsData {
   theme: "light" | "dark" | "system";
@@ -9,13 +10,16 @@ export interface SettingsData {
   defaultPageSize: number;
 }
 
-export const getSettings = (): Promise<SettingsData> =>
-  apiRequest<SettingsData>("/settings");
+export const getSettings = async (): Promise<SettingsData> => {
+  const response = await api.get<ApiResponse<SettingsData>>("/settings");
 
-export const updateSettings = (
+  return response.data.data as SettingsData;
+};
+
+export const updateSettings = async (
   data: Partial<SettingsData>,
-): Promise<SettingsData> =>
-  apiRequest<SettingsData>("/settings", {
-    method: "PATCH",
-    body: data,
-  });
+): Promise<SettingsData> => {
+  const response = await api.patch<ApiResponse<SettingsData>>("/settings", data);
+
+  return response.data.data as SettingsData;
+};

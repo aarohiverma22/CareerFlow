@@ -3,7 +3,7 @@ import GenericTable, {
   type Column,
 } from "../../../componenets/reusable/GenericTable";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
-import { deleteApplication } from "../features/ApplicationThunk";
+import { deleteApplication, fetchApplicationsAnalytics } from "../features/ApplicationThunk";
 import type { ApplicationData } from "../../../api/applicationsApi";
 
 interface ApplicationRow {
@@ -76,6 +76,7 @@ const ApplicationTable = ({ onEditApplication }: ApplicationTableProps) => {
 
         const handleDelete = async () => {
           await dispatch(deleteApplication(application._id)).unwrap();
+          dispatch(fetchApplicationsAnalytics());
         };
 
         return (

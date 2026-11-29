@@ -1,4 +1,5 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
+import type { ApiResponse } from "../../../api/client";
 import type {
   ApplicationData,
   ApplicationListData,
@@ -8,18 +9,18 @@ import type {
   CreateApplicationPayload,
   ListApplicationsParams,
 } from "../../../utils/types/applicationTypes";
-import { apiRequest, apiRequestWithPagination } from "../../../api/client";
+import { api } from "../../../api/axios";
 
 export const createApplication = createAsyncThunk<
   ApplicationData,
   CreateApplicationPayload
 >("applications/create", async (payload) => {
-  const application = await apiRequest<ApplicationData>("/applications", {
-    method: "POST",
-    body: payload,
-  });
+  const response = await api.post<ApiResponse<ApplicationData>>(
+    "/applications",
+    payload,
+  );
 
-  return application;
+  return response.data.data as ApplicationData;
 });
 
 export const fetchApplications = createAsyncThunk<
@@ -36,13 +37,13 @@ export const fetchApplications = createAsyncThunk<
 
   const queryString = query.toString();
 
-  const response = await apiRequestWithPagination<ApplicationData[]>(
+  const response = await api.get<ApiResponse<ApplicationData[]>>(
     `/applications${queryString ? `?${queryString}` : ""}`,
   );
 
   return {
-    data: response.data ?? [],
-    pagination: response.pagination!,
+    data: response.data.data ?? [],
+    pagination: response.data.pagination!,
   };
 });
 
@@ -50,33 +51,39 @@ export const fetchApplicationsAnalytics = createAsyncThunk<
   ApplicationAnalytics,
   void
 >("applications/analytics", async () => {
-  return await apiRequest<ApplicationAnalytics>("/applications/analytics");
+  const response = await api.get<ApiResponse<ApplicationAnalytics>>(
+    "/applications/analytics",
+  );
+
+  return response.data.data as ApplicationAnalytics;
 });
 
 export const fetchApplicationsPipeline = createAsyncThunk<
   Record<string, number>,
   void
 >("applications/pipeline", async () => {
-  return await apiRequest<Record<string, number>>("/applications/pipeline");
+  const response = await api.get<ApiResponse<Record<string, number>>>(
+    "/applications/pipeline",
+  );
+
+  return response.data.data as Record<string, number>;
 });
 
 export const updateApplication = createAsyncThunk<
   ApplicationData,
   { id: string; data: Partial<CreateApplicationPayload> }
 >("applications/update", async ({ id, data }) => {
-  const application = await apiRequest<ApplicationData>(`/applications/${id}`, {
-    method: "PATCH",
-    body: data,
-  });
+  const response = await api.patch<ApiResponse<ApplicationData>>(
+    `/applications/${id}`,
+    data,
+  );
 
-  return application;
+  return response.data.data as ApplicationData;
 });
 
 export const deleteApplication = createAsyncThunk<void, string>(
   "applications/delete",
   async (id) => {
-    await apiRequest<null>(`/applications/${id}`, {
-      method: "DELETE",
-    });
+    await api.delete(`/applications/${id}`);
   },
 );

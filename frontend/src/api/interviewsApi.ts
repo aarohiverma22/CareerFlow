@@ -1,4 +1,5 @@
-import { apiRequest } from "./client";
+import { api } from "./axios";
+import type { ApiResponse } from "./client";
 
 export const INTERVIEW_TYPES = [
   "Phone",
@@ -56,15 +57,15 @@ interface ListInterviewsParams {
   sort?: "upcoming" | "oldest" | "newest";
 }
 
-export const createInterview = (
+export const createInterview = async (
   data: Omit<InterviewData, "_id" | "userId" | "createdAt" | "updatedAt">,
-): Promise<InterviewData> =>
-  apiRequest<InterviewData>("/interviews", {
-    method: "POST",
-    body: data,
-  });
+): Promise<InterviewData> => {
+  const response = await api.post<ApiResponse<InterviewData>>("/interviews", data);
 
-export const getInterviews = (
+  return response.data.data as InterviewData;
+};
+
+export const getInterviews = async (
   params?: ListInterviewsParams,
 ): Promise<InterviewListData> => {
   const query = new URLSearchParams();
@@ -99,35 +100,53 @@ export const getInterviews = (
 
   const queryString = query.toString();
 
-  return apiRequest<InterviewListData>(
+  const response = await api.get<ApiResponse<InterviewListData>>(
     `/interviews${queryString ? `?${queryString}` : ""}`,
   );
+
+  return response.data.data as InterviewListData;
 };
 
-export const getInterview = (id: string): Promise<InterviewData> =>
-  apiRequest<InterviewData>(`/interviews/${id}`);
+export const getInterview = async (id: string): Promise<InterviewData> => {
+  const response = await api.get<ApiResponse<InterviewData>>(`/interviews/${id}`);
 
-export const updateInterview = (
+  return response.data.data as InterviewData;
+};
+
+export const updateInterview = async (
   id: string,
   data: Partial<Omit<InterviewData, "_id" | "userId" | "createdAt" | "updatedAt">>,
-): Promise<InterviewData> =>
-  apiRequest<InterviewData>(`/interviews/${id}`, {
-    method: "PATCH",
-    body: data,
-  });
+): Promise<InterviewData> => {
+  const response = await api.patch<ApiResponse<InterviewData>>(
+    `/interviews/${id}`,
+    data,
+  );
 
-export const deleteInterview = (id: string): Promise<null> =>
-  apiRequest<null>(`/interviews/${id}`, {
-    method: "DELETE",
-  });
+  return response.data.data as InterviewData;
+};
 
-export const getInterviewAnalytics = (): Promise<{
+export const deleteInterview = async (id: string): Promise<null> => {
+  const response = await api.delete<ApiResponse<null>>(`/interviews/${id}`);
+
+  return response.data.data as null;
+};
+
+export const getInterviewAnalytics = async (): Promise<{
   totalInterviews: number;
   pendingInterviews: number;
   completedInterviews: number;
-}> =>
-  apiRequest<{
+}> => {
+  const response = await api.get<
+    ApiResponse<{
+      totalInterviews: number;
+      pendingInterviews: number;
+      completedInterviews: number;
+    }>
+  >("/interviews/analytics");
+
+  return response.data.data as {
     totalInterviews: number;
     pendingInterviews: number;
     completedInterviews: number;
-  }>("/interviews/analytics");
+  };
+};

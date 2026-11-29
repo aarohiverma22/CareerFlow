@@ -1,4 +1,5 @@
-import { apiRequest } from "./client";
+import { api } from "./axios";
+import type { ApiResponse } from "./client";
 
 export const APPLICATION_STATUSES = [
   "Applied",
@@ -47,15 +48,18 @@ interface ListApplicationsParams {
   sort?: "newest" | "oldest";
 }
 
-export const createApplication = (
+export const createApplication = async (
   data: Omit<ApplicationData, "_id" | "userId" | "createdAt" | "updatedAt">,
-): Promise<ApplicationData> =>
-  apiRequest<ApplicationData>("/applications", {
-    method: "POST",
-    body: data,
-  });
+): Promise<ApplicationData> => {
+  const response = await api.post<ApiResponse<ApplicationData>>(
+    "/applications",
+    data,
+  );
 
-export const getApplications = (
+  return response.data.data as ApplicationData;
+};
+
+export const getApplications = async (
   params?: ListApplicationsParams,
 ): Promise<ApplicationListData> => {
   const query = new URLSearchParams();
@@ -82,40 +86,71 @@ export const getApplications = (
 
   const queryString = query.toString();
 
-  return apiRequest<ApplicationListData>(
+  const response = await api.get<ApiResponse<ApplicationData[]>>(
     `/applications${queryString ? `?${queryString}` : ""}`,
   );
+
+  return {
+    data: response.data.data ?? [],
+    pagination: response.data.pagination!,
+  };
 };
 
-export const getApplication = (id: string): Promise<ApplicationData> =>
-  apiRequest<ApplicationData>(`/applications/${id}`);
+export const getApplication = async (id: string): Promise<ApplicationData> => {
+  const response = await api.get<ApiResponse<ApplicationData>>(
+    `/applications/${id}`,
+  );
 
-export const updateApplication = (
+  return response.data.data as ApplicationData;
+};
+
+export const updateApplication = async (
   id: string,
   data: Partial<Omit<ApplicationData, "_id" | "userId" | "createdAt" | "updatedAt">>,
-): Promise<ApplicationData> =>
-  apiRequest<ApplicationData>(`/applications/${id}`, {
-    method: "PATCH",
-    body: data,
-  });
+): Promise<ApplicationData> => {
+  const response = await api.patch<ApiResponse<ApplicationData>>(
+    `/applications/${id}`,
+    data,
+  );
 
-export const deleteApplication = (id: string): Promise<null> =>
-  apiRequest<null>(`/applications/${id}`, {
-    method: "DELETE",
-  });
+  return response.data.data as ApplicationData;
+};
 
-export const getApplicationsAnalytics = (): Promise<{
+export const deleteApplication = async (id: string): Promise<null> => {
+  const response = await api.delete<ApiResponse<null>>(`/applications/${id}`);
+
+  return response.data.data as null;
+};
+
+export const getApplicationsAnalytics = async (): Promise<{
   totalApplications: number;
   activeInterviews: number;
   pendingOffers: number;
   responseRate: number;
-}> =>
-  apiRequest<{
+}> => {
+  const response = await api.get<
+    ApiResponse<{
+      totalApplications: number;
+      activeInterviews: number;
+      pendingOffers: number;
+      responseRate: number;
+    }>
+  >("/applications/analytics");
+
+  return response.data.data as {
     totalApplications: number;
     activeInterviews: number;
     pendingOffers: number;
     responseRate: number;
-  }>("/applications/analytics");
+  };
+};
 
-export const getApplicationPipeline = (): Promise<Record<string, number>> =>
-  apiRequest<Record<string, number>>("/applications/pipeline");
+export const getApplicationPipeline = async (): Promise<
+  Record<string, number>
+> => {
+  const response = await api.get<ApiResponse<Record<string, number>>>(
+    "/applications/pipeline",
+  );
+
+  return response.data.data as Record<string, number>;
+};

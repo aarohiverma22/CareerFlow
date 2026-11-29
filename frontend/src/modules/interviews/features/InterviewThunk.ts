@@ -1,9 +1,10 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
+import type { ApiResponse } from "../../../api/client";
 import type {
   InterviewData,
   InterviewListData,
 } from "../../../api/interviewsApi";
-import { apiRequest } from "../../../api/client";
+import { api } from "../../../api/axios";
 import type {
   InterviewAnalytics,
   ListInterviewsParams,
@@ -13,12 +14,9 @@ export const createInterview = createAsyncThunk<
   InterviewData,
   Omit<InterviewData, "_id" | "userId" | "createdAt" | "updatedAt">
 >("interviews/create", async (payload) => {
-  const interview = await apiRequest<InterviewData>("/interviews", {
-    method: "POST",
-    body: payload,
-  });
+  const response = await api.post<ApiResponse<InterviewData>>("/interviews", payload);
 
-  return interview;
+  return response.data.data as InterviewData;
 });
 
 export const fetchInterviews = createAsyncThunk<
@@ -27,46 +25,32 @@ export const fetchInterviews = createAsyncThunk<
 >("interviews/fetch", async (params) => {
   const query = new URLSearchParams();
 
-  if (params?.page) {
-    query.set("page", String(params.page));
-  }
-
-  if (params?.limit) {
-    query.set("limit", String(params.limit));
-  }
-
-  if (params?.status) {
-    query.set("status", params.status);
-  }
-
-  if (params?.search) {
-    query.set("search", params.search);
-  }
-
-  if (params?.from) {
-    query.set("from", params.from);
-  }
-
-  if (params?.to) {
-    query.set("to", params.to);
-  }
-
-  if (params?.sort) {
-    query.set("sort", params.sort);
-  }
+  if (params?.page) query.set("page", String(params.page));
+  if (params?.limit) query.set("limit", String(params.limit));
+  if (params?.status) query.set("status", params.status);
+  if (params?.search) query.set("search", params.search);
+  if (params?.from) query.set("from", params.from);
+  if (params?.to) query.set("to", params.to);
+  if (params?.sort) query.set("sort", params.sort);
 
   const queryString = query.toString();
 
-  return await apiRequest<InterviewListData>(
+  const response = await api.get<ApiResponse<InterviewListData>>(
     `/interviews${queryString ? `?${queryString}` : ""}`,
   );
+
+  return response.data.data as InterviewListData;
 });
 
 export const fetchInterviewAnalytics = createAsyncThunk<
   InterviewAnalytics,
   void
 >("interviews/analytics", async () => {
-  return await apiRequest<InterviewAnalytics>("/interviews/analytics");
+  const response = await api.get<ApiResponse<InterviewAnalytics>>(
+    "/interviews/analytics",
+  );
+
+  return response.data.data as InterviewAnalytics;
 });
 
 export const updateInterview = createAsyncThunk<
@@ -78,19 +62,17 @@ export const updateInterview = createAsyncThunk<
     >;
   }
 >("interviews/update", async ({ id, data }) => {
-  const interview = await apiRequest<InterviewData>(`/interviews/${id}`, {
-    method: "PATCH",
-    body: data,
-  });
+  const response = await api.patch<ApiResponse<InterviewData>>(
+    `/interviews/${id}`,
+    data,
+  );
 
-  return interview;
+  return response.data.data as InterviewData;
 });
 
 export const deleteInterview = createAsyncThunk<void, string>(
   "interviews/delete",
   async (id) => {
-    await apiRequest<null>(`/interviews/${id}`, {
-      method: "DELETE",
-    });
+    await api.delete(`/interviews/${id}`);
   },
 );

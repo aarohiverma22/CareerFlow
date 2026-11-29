@@ -1,4 +1,5 @@
-import { apiRequest } from "./client";
+import { api } from "./axios";
+import type { ApiResponse } from "./client";
 import type { ApplicationData } from "./applicationsApi";
 import type { InterviewData } from "./interviewsApi";
 
@@ -9,14 +10,36 @@ export interface DashboardAnalyticsData {
   responseRate: number;
 }
 
-export const getDashboardAnalytics = (): Promise<DashboardAnalyticsData> =>
-  apiRequest<DashboardAnalyticsData>("/dashboard/analytics");
+export const getDashboardAnalytics = async (): Promise<DashboardAnalyticsData> => {
+  const response = await api.get<ApiResponse<DashboardAnalyticsData>>(
+    "/dashboard/analytics",
+  );
 
-export const getDashboardPipeline = (): Promise<Record<string, number>> =>
-  apiRequest<Record<string, number>>("/dashboard/pipeline");
+  return response.data.data as DashboardAnalyticsData;
+};
 
-export const getUpcomingInterviews = (): Promise<InterviewData[]> =>
-  apiRequest<InterviewData[]>("/dashboard/upcoming-interviews");
+export const getDashboardPipeline = async (): Promise<
+  Record<string, number>
+> => {
+  const response = await api.get<ApiResponse<Record<string, number>>>(
+    "/dashboard/pipeline",
+  );
 
-export const getRecentApplications = (): Promise<ApplicationData[]> =>
-  apiRequest<ApplicationData[]>("/dashboard/recent-applications");
+  return response.data.data as Record<string, number>;
+};
+
+export const getUpcomingInterviews = async (): Promise<InterviewData[]> => {
+  const response = await api.get<ApiResponse<InterviewData[]>>(
+    "/dashboard/upcoming-interviews",
+  );
+
+  return response.data.data as InterviewData[];
+};
+
+export const getRecentApplications = async (): Promise<ApplicationData[]> => {
+  const response = await api.get<ApiResponse<ApplicationData[]>>(
+    "/dashboard/recent-applications",
+  );
+
+  return response.data.data as ApplicationData[];
+};

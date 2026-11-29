@@ -8,6 +8,7 @@ export interface ProfileFormValues {
   workMode: string;
   preferredLocation: string;
   skills: string;
+  bio: string;
   linkedIn: string;
   github: string;
   portfolio: string;
@@ -35,6 +36,10 @@ export interface ProfileData {
   linkedInUrl: string;
   githubUrl: string;
   portfolioUrl: string;
+  experience?: string;
+  workMode?: string;
+  preferredLocation?: string;
+  skills?: string;
 }
 
 export interface ProfileState {

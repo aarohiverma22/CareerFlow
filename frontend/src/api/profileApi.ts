@@ -1,4 +1,5 @@
-import { apiRequest } from "./client";
+import { api } from "./axios";
+import type { ApiResponse } from "./client";
 
 export interface ProfileData {
   _id: string;
@@ -14,22 +15,41 @@ export interface ProfileData {
   portfolioUrl: string;
   createdAt: string;
   updatedAt: string;
+  experience?: string;
+  workMode?: string;
+  preferredLocation?: string;
+  skills?: string;
 }
 
 export interface UpdateProfilePayload {
   phone: string;
   location: string;
   headline: string;
+  bio: string;
+  experience?: string;
+  workMode?: string;
+  preferredLocation?: string;
+  skills?: string;
   linkedInUrl: string;
   githubUrl: string;
   portfolioUrl: string;
 }
 
-export const getProfile = () =>
-  apiRequest<{ success: boolean; data: ProfileData }>("/profile");
+export interface ProfileResponse {
+  success: boolean;
+  data: ProfileData;
+}
 
-export const updateProfile = (data: UpdateProfilePayload) =>
-  apiRequest<{ success: boolean; data: ProfileData }>("/profile", {
-    method: "PATCH",
-    body: data,
-  });
+export const getProfile = async (): Promise<ProfileData> => {
+  const response = await api.get<ApiResponse<ProfileData>>("/profile");
+
+  return response.data.data as ProfileData;
+};
+
+export const updateProfile = async (
+  data: UpdateProfilePayload,
+): Promise<ProfileData> => {
+  const response = await api.patch<ApiResponse<ProfileData>>("/profile", data);
+
+  return response.data.data as ProfileData;
+};

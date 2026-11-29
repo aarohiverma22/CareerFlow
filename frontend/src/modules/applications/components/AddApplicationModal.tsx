@@ -12,6 +12,7 @@ import type {
 } from "../../../api/applicationsApi";
 import {
   createApplication,
+  fetchApplicationsAnalytics,
   updateApplication,
 } from "../features/ApplicationThunk";
 
@@ -163,6 +164,8 @@ const AddApplicationModal = ({
             } else {
               await dispatch(createApplication(payload)).unwrap();
             }
+
+            dispatch(fetchApplicationsAnalytics());
 
             resetForm();
             onClose();

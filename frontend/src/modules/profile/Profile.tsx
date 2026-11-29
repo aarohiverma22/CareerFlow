@@ -1,54 +1,66 @@
 import { useEffect, useState } from "react";
 import { Formik, Form } from "formik";
+
 import ProfileHeader from "./components/ProfileHeader";
 import ProfileOverview from "./components/ProfileOverview";
 import PersonalInformation from "./components/PersonalInformation";
 import ProfessionalInformation from "./components/ProfessionalInformation";
 import SocialLinks from "./components/SocialLinks";
+
 import { useAppDispatch } from "../../store/hooks";
 import { profileValidationSchema } from "../../utils/validations/profileValidation";
+
 import type { ProfileFormValues } from "../../utils/types/profileTypes";
 import type { ProfileData } from "../../api/profileApi";
+
 import { fetchProfile, updateProfile } from "./features/ProfileThunk";
 
-const initialValues: ProfileFormValues = {
-  fullName: "Aarohi Verma",
-  email: "aarohiverma2020@gmail.com",
+const emptyProfileValues: ProfileFormValues = {
+  fullName: "",
+  email: "",
   phone: "",
-  location: "India",
-  jobTitle: "Software Developer",
-  experience: "1.5+ year",
-  workMode: "Hybrid",
-  preferredLocation: "Gurgaon / Noida",
-  skills:
-    "React, TypeScript, Tailwind, JavaScript, HTML, CSS, Bootstrap, Node.js, Express, Mongo DB",
-  linkedIn: "https://www.linkedin.com/in/aarohi-verma-839a56259/",
-  github: "https://github.com/aarohiverma22",
+  location: "",
+  jobTitle: "",
+  experience: "",
+  workMode: "",
+  preferredLocation: "",
+  skills: "",
+  bio: "",
+  linkedIn: "",
+  github: "",
   portfolio: "",
 };
 
-const toFormValues = (profile: ProfileData): ProfileFormValues => ({
-  ...initialValues,
-  fullName: profile.name ?? "",
-  email: profile.email ?? "",
-  phone: profile.phone ?? "",
-  location: profile.location ?? "",
-  jobTitle: profile.headline ?? "",
-  linkedIn: profile.linkedInUrl ?? "",
-  github: profile.githubUrl ?? "",
-  portfolio: profile.portfolioUrl ?? "",
+const toFormValues = (profile: ProfileData | null): ProfileFormValues => ({
+  fullName: profile?.name ?? "",
+  email: profile?.email ?? "",
+  phone: profile?.phone ?? "",
+  location: profile?.location ?? "",
+  jobTitle: profile?.headline ?? "",
+  experience: profile?.experience ?? "",
+  workMode: profile?.workMode ?? "",
+  preferredLocation: profile?.preferredLocation ?? "",
+  skills: profile?.skills ?? "",
+  bio: profile?.bio ?? "",
+  linkedIn: profile?.linkedInUrl ?? "",
+  github: profile?.githubUrl ?? "",
+  portfolio: profile?.portfolioUrl ?? "",
 });
 
 const Profile = () => {
   const dispatch = useAppDispatch();
+
   const [isEditing, setIsEditing] = useState(false);
-  const [profile, setProfile] = useState<ProfileFormValues>(initialValues);
+  const [profile, setProfile] = useState<ProfileFormValues>(emptyProfileValues);
 
   useEffect(() => {
     const loadProfile = async () => {
-      const profileData = await dispatch(fetchProfile()).unwrap();
-
-      setProfile(toFormValues(profileData));
+      try {
+        const profileData = await dispatch(fetchProfile()).unwrap();
+        setProfile(toFormValues(profileData));
+      } catch (error) {
+        console.error("Failed to load profile:", error);
+      }
     };
 
     loadProfile();
@@ -60,34 +72,27 @@ const Profile = () => {
       validationSchema={profileValidationSchema}
       enableReinitialize
       onSubmit={async (values, { setSubmitting }) => {
-        setSubmitting(true);
-
         try {
           const updatedProfile = await dispatch(
             updateProfile({
               phone: values.phone,
               location: values.location,
               headline: values.jobTitle,
+              bio: values.bio,
+              experience: values.experience,
+              workMode: values.workMode,
+              preferredLocation: values.preferredLocation,
+              skills: values.skills,
               linkedInUrl: values.linkedIn,
               githubUrl: values.github,
               portfolioUrl: values.portfolio,
             }),
           ).unwrap();
 
-          setProfile((previous) => ({
-            ...previous,
-            fullName: updatedProfile.name ?? previous.fullName,
-            email: updatedProfile.email ?? previous.email,
-            phone: updatedProfile.phone ?? previous.phone,
-            location: updatedProfile.location ?? previous.location,
-            jobTitle: updatedProfile.headline ?? previous.jobTitle,
-            linkedIn: updatedProfile.linkedInUrl ?? previous.linkedIn,
-            github: updatedProfile.githubUrl ?? previous.github,
-            portfolio: updatedProfile.portfolioUrl ?? previous.portfolio,
-          }));
+          setProfile(toFormValues(updatedProfile));
           setIsEditing(false);
-        } catch {
-          // Errors are surfaced through the profile slice state.
+        } catch (error) {
+          console.error("Failed to update profile:", error);
         } finally {
           setSubmitting(false);
         }
