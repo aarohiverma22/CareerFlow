@@ -25,6 +25,10 @@ export const updateProfileSchema = z
     linkedInUrl: optionalUrl.optional(),
     githubUrl: optionalUrl.optional(),
     portfolioUrl: optionalUrl.optional(),
+    experience: z.string().trim().max(50).optional(),
+    workMode: z.string().trim().max(30).optional(),
+    preferredLocation: z.string().trim().max(150).optional(),
+    skills: z.string().trim().max(1000).optional(),
   })
   .strict()
   .refine(

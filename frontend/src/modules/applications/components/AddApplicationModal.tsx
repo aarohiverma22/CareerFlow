@@ -2,13 +2,25 @@ import { useEffect } from "react";
 import { Formik, Form } from "formik";
 import { X } from "lucide-react";
 import { addApplicationValidationSchema } from "../../../utils/validations/addApplicationValidation";
+import { useAppDispatch } from "../../../store/hooks";
 
 import Button from "../../../componenets/reusable/Button";
 import Input from "../../../componenets/reusable/Input";
+import type {
+  ApplicationData,
+  ApplicationStatus,
+} from "../../../api/applicationsApi";
+import {
+  createApplication,
+  fetchApplicationsAnalytics,
+  updateApplication,
+} from "../features/ApplicationThunk";
 
 interface AddApplicationModalProps {
   isOpen: boolean;
   onClose: () => void;
+  isEdit?: boolean;
+  initialValues?: ApplicationData | null;
 }
 
 interface ApplicationFormData {
@@ -35,7 +47,30 @@ const getInitialValues = (): ApplicationFormData => ({
   notes: "",
 });
 
-const AddApplicationModal = ({ isOpen, onClose }: AddApplicationModalProps) => {
+const toFormValues = (application: ApplicationData): ApplicationFormData => ({
+  company: application?.company ?? "",
+  jobTitle: application?.jobTitle ?? "",
+  status: application?.status ?? "Applied",
+  dateApplied: application?.dateApplied
+    ? application?.dateApplied.split("T")[0]
+    : new Date().toISOString().split("T")[0],
+  location: application?.location ?? "",
+  salaryMin:
+    application?.salaryMin != null ? String(application?.salaryMin) : "",
+  salaryMax:
+    application?.salaryMax != null ? String(application?.salaryMax) : "",
+  jobUrl: application?.jobUrl ?? "",
+  notes: application?.notes ?? "",
+});
+
+const AddApplicationModal = ({
+  isOpen,
+  onClose,
+  isEdit = false,
+  initialValues = null,
+}: AddApplicationModalProps) => {
+  const dispatch = useAppDispatch();
+
   useEffect(() => {
     if (!isOpen) {
       return;
@@ -78,11 +113,13 @@ const AddApplicationModal = ({ isOpen, onClose }: AddApplicationModalProps) => {
               id="add-application-title"
               className="text-lg font-semibold text-gray-900 sm:text-xl"
             >
-              Add New Application
+              {isEdit ? "Edit Application" : "Add New Application"}
             </h2>
 
             <p className="mt-1 text-sm text-gray-500">
-              Add the details of a new job application.
+              {isEdit
+                ? "Update the details of your job application."
+                : "Add the details of a new job application."}
             </p>
           </div>
 
@@ -96,13 +133,39 @@ const AddApplicationModal = ({ isOpen, onClose }: AddApplicationModalProps) => {
         </div>
 
         <Formik
-          initialValues={getInitialValues()}
+          initialValues={
+            isEdit && initialValues
+              ? toFormValues(initialValues)
+              : getInitialValues()
+          }
           validationSchema={addApplicationValidationSchema}
           enableReinitialize
-          onSubmit={(values, { resetForm }) => {
-            console.log("Application data:", values);
+          onSubmit={async (values, { resetForm }) => {
+            const payload = {
+              company: values.company,
+              jobTitle: values.jobTitle,
+              status: values.status as ApplicationStatus,
+              dateApplied: values.dateApplied,
+              location: values.location || undefined,
+              salaryMin: values.salaryMin
+                ? Number(values.salaryMin)
+                : undefined,
+              salaryMax: values.salaryMax
+                ? Number(values.salaryMax)
+                : undefined,
+              jobUrl: values.jobUrl || undefined,
+              notes: values.notes || undefined,
+            };
 
-            // API integration will be added later.
+            if (isEdit && initialValues?._id) {
+              await dispatch(
+                updateApplication({ id: initialValues._id, data: payload }),
+              ).unwrap();
+            } else {
+              await dispatch(createApplication(payload)).unwrap();
+            }
+
+            dispatch(fetchApplicationsAnalytics());
 
             resetForm();
             onClose();
@@ -291,7 +354,7 @@ const AddApplicationModal = ({ isOpen, onClose }: AddApplicationModalProps) => {
                 />
 
                 <Button
-                  text="Add Application"
+                  text={isEdit ? "Save Changes" : "Add Application"}
                   type="submit"
                   disabled={isSubmitting}
                 />

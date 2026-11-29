@@ -29,6 +29,29 @@ const userSchema = new Schema(
       type: Boolean,
       default: true,
     },
+
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
+
+    refreshTokenHash: {
+      type: String,
+      select: false,
+      default: null,
+    },
+
+    resetPasswordTokenHash: {
+      type: String,
+      select: false,
+      default: null,
+    },
+
+    resetPasswordExpires: {
+      type: Date,
+      select: false,
+      default: null,
+    },
   },
   {
     timestamps: true,

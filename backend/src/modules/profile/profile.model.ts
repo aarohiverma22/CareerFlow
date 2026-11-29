@@ -51,6 +51,30 @@ const profileSchema = new Schema(
       maxlength: 2048,
       default: "",
     },
+    experience: {
+      type: String,
+      trim: true,
+      maxlength: 50,
+      default: "",
+    },
+    workMode: {
+      type: String,
+      trim: true,
+      maxlength: 30,
+      default: "",
+    },
+    preferredLocation: {
+      type: String,
+      trim: true,
+      maxlength: 150,
+      default: "",
+    },
+    skills: {
+      type: String,
+      trim: true,
+      maxlength: 1000,
+      default: "",
+    },
   },
   {
     timestamps: true,

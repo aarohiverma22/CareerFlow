@@ -7,11 +7,15 @@ import {
   getApplicationById,
   updateApplication,
   deleteApplication,
+  getApplicationsAnalytics,
+  getApplicationPipeline,
 } from "./application.controller.js";
 
 const router = Router();
 router.use(authenticate);
 router.route("/").post(createApplication).get(getApplications);
+router.get("/analytics", getApplicationsAnalytics);
+router.get("/pipeline", getApplicationPipeline);
 router
   .route("/:id")
   .get(getApplicationById)

@@ -1,13 +1,17 @@
 import { useNavigate } from "react-router-dom";
-import { Formik, Form } from "formik";
+import { Formik, Form, type FormikHelpers } from "formik";
 import { jobIcon } from "../../../../assets";
 import Input from "../../../../componenets/reusable/Input";
 import Button from "../../../../componenets/reusable/Button";
 import { SIGNUP_CONTENT } from "../../../../utils/constants/contentConstant";
 import { signupValidationSchema } from "../../../../utils/validations/loginValidation";
+import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
+import { signupUser } from "../../features/LoginThunk";
 
 const SignupFormSection = () => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const { isLoading } = useAppSelector((state) => state.auth);
 
   const initialValues = {
     fullName: "",
@@ -15,11 +19,27 @@ const SignupFormSection = () => {
     password: "",
   };
 
-  const handleSubmit = (values: typeof initialValues) => {
-    console.log("Signup values:", values);
+  const handleSubmit = async (
+    values: typeof initialValues,
+    { setSubmitting }: FormikHelpers<typeof initialValues>,
+  ) => {
+    setSubmitting(true);
 
-    // API call will go here
-    // navigate("/login");
+    try {
+      await dispatch(
+        signupUser({
+          name: values.fullName,
+          email: values.email,
+          password: values.password,
+        }),
+      ).unwrap();
+
+      navigate("/login");
+    } catch {
+      // Errors are surfaced through the auth slice state.
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -99,11 +119,12 @@ const SignupFormSection = () => {
                   text="Create Account"
                   buttonClassName="w-full"
                   wrapperClassName="w-full"
+                  disabled={isLoading}
                 />
               </div>
 
               {/* Login */}
-              <div className="mt-1 flex justify-center gap-1 text-sm">
+              <div className="mt-1 flex items-center justify-center gap-1 text-sm">
                 <span className="text-[#595C61FF]">
                   {SIGNUP_CONTENT.HAVE_ACCOUNT}
                 </span>
@@ -112,7 +133,7 @@ const SignupFormSection = () => {
                   type="button"
                   text="Login here"
                   onClick={() => navigate("/login")}
-                  buttonClassName="bg-transparent p-0 font-medium text-[#4F46E5FF] hover:underline"
+                  buttonClassName="bg-transparent p-0 font-medium !text-[#4F46E5] hover:underline"
                 />
               </div>
             </Form>

@@ -1,14 +1,24 @@
 import { CalendarDays, Clock3, MapPin } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { upcomingInterviews } from "./ActionItems";
+import { useAppSelector } from "../../../store/hooks";
 
 const UpcomingInterviews = () => {
   const navigate = useNavigate();
+  const upcomingInterviews = useAppSelector(
+    (state) => state?.dashboard?.upcomingInterviews,
+  );
+
   const sortedInterviews = [...upcomingInterviews].sort((a, b) =>
-    a.date.localeCompare(b.date),
+    b.scheduledAt.localeCompare(a.scheduledAt),
   );
   const formatDate = (date: string) => {
-    return new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", {
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "—";
+    }
+
+    return parsedDate.toLocaleDateString("en-IN", {
       day: "2-digit",
       month: "short",
     });
@@ -52,39 +62,37 @@ const UpcomingInterviews = () => {
         <div className="mt-5 space-y-4">
           {sortedInterviews?.slice(0, 4)?.map((interview) => (
             <div
-              key={interview.id}
+              key={interview._id}
               className="flex items-start gap-3 rounded-lg border border-gray-100 p-3"
             >
               <div className="flex min-w-14 flex-col items-center justify-center rounded-lg bg-indigo-50 px-2 py-3">
                 <CalendarDays size={17} className="mb-1 text-indigo-600" />
 
                 <span className="text-xs font-semibold text-indigo-700">
-                  {formatDate(interview.date)}
+                  {formatDate(interview.scheduledAt)}
                 </span>
               </div>
 
               <div className="min-w-0 flex-1">
                 <h3 className="truncate text-sm font-semibold text-gray-900">
-                  {interview.jobTitle}
+                  {interview.title}
                 </h3>
 
                 <p className="mt-1 text-sm text-gray-600">
                   {interview.company}
                 </p>
 
-                <p className="mt-2 text-xs text-gray-500">
-                  {interview.interviewType}
-                </p>
+                <p className="mt-2 text-xs text-gray-500">{interview.type}</p>
 
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-500">
                   <span className="inline-flex items-center gap-1">
                     <Clock3 size={13} />
-                    {interview.time}
+                    {interview.durationMinutes} min
                   </span>
 
                   <span className="inline-flex items-center gap-1">
                     <MapPin size={13} />
-                    Check details
+                    {interview.location}
                   </span>
                 </div>
               </div>

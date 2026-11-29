@@ -1,7 +1,13 @@
-import { MoreHorizontal } from "lucide-react";
-import GenericTable from "../../../componenets/reusable/GenericTable";
+import { Pencil, Trash2 } from "lucide-react";
+import GenericTable, {
+  type Column,
+} from "../../../componenets/reusable/GenericTable";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import { deleteApplication, fetchApplicationsAnalytics } from "../features/ApplicationThunk";
+import type { ApplicationData } from "../../../api/applicationsApi";
 
-interface ApplicationData {
+interface ApplicationRow {
+  id: string;
   companyRole: string;
   status: string;
   dateApplied: string;
@@ -10,73 +16,97 @@ interface ApplicationData {
   actions: string;
 }
 
-const applications: ApplicationData[] = [
-  {
-    companyRole: "Google • Frontend Developer",
-    status: "Interview",
-    dateApplied: "Sep 24, 2026",
-    location: "Bangalore, India",
-    salaryRange: "₹8L - ₹12L",
-    actions: "actions",
-  },
-  {
-    companyRole: "Microsoft • React Developer",
-    status: "Applied",
-    dateApplied: "Sep 21, 2026",
-    location: "Noida, India",
-    salaryRange: "₹7L - ₹10L",
-    actions: "actions",
-  },
-  {
-    companyRole: "Adobe • Software Developer",
-    status: "Rejected",
-    dateApplied: "Sep 18, 2026",
-    location: "Noida, India",
-    salaryRange: "₹6L - ₹9L",
-    actions: "actions",
-  },
-];
+interface ApplicationTableProps {
+  onEditApplication?: (application: ApplicationData) => void;
+}
 
-const ApplicationTable = () => {
-  const columns = [
+const ApplicationTable = ({ onEditApplication }: ApplicationTableProps) => {
+  const dispatch = useAppDispatch();
+  const applications = useAppSelector(
+    (state) => state?.applications?.applications,
+  );
+
+  const rows: ApplicationRow[] = applications?.map((application) => ({
+    id: application._id,
+    companyRole: `${application.company} • ${application.jobTitle}`,
+    status: application.status,
+    dateApplied: new Date(application.dateApplied).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }),
+    location: application.location || "-",
+    salaryRange:
+      application.salaryMin != null || application.salaryMax != null
+        ? `${application.salaryMin ?? "-"} - ${application.salaryMax ?? "-"}`
+        : "-",
+    actions: "actions",
+  }));
+
+  const columns: Column<ApplicationRow>[] = [
     {
-      key: "companyRole" as keyof ApplicationData,
+      key: "companyRole",
       header: "Company & Role",
     },
     {
-      key: "status" as keyof ApplicationData,
+      key: "status",
       header: "Status",
     },
     {
-      key: "dateApplied" as keyof ApplicationData,
+      key: "dateApplied",
       header: "Date Applied",
     },
     {
-      key: "location" as keyof ApplicationData,
+      key: "location",
       header: "Location",
     },
     {
-      key: "salaryRange" as keyof ApplicationData,
+      key: "salaryRange",
       header: "Salary Range",
     },
     {
-      key: "actions" as keyof ApplicationData,
+      key: "actions",
       header: "Actions",
-      render: () => (
-        <button
-          type="button"
-          className="rounded-md p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-900"
-          aria-label="Application actions"
-        >
-          <MoreHorizontal size={18} />
-        </button>
-      ),
+      render: (_value, row) => {
+        const application = applications.find((item) => item._id === row.id);
+
+        if (!application) {
+          return null;
+        }
+
+        const handleDelete = async () => {
+          await dispatch(deleteApplication(application._id)).unwrap();
+          dispatch(fetchApplicationsAnalytics());
+        };
+
+        return (
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              className="rounded-md p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-900"
+              aria-label="Edit application"
+              onClick={() => onEditApplication?.(application)}
+            >
+              <Pencil size={16} />
+            </button>
+
+            <button
+              type="button"
+              className="rounded-md p-2 text-gray-500 transition hover:bg-red-50 hover:text-red-600"
+              aria-label="Delete application"
+              onClick={handleDelete}
+            >
+              <Trash2 size={16} />
+            </button>
+          </div>
+        );
+      },
     },
   ];
 
   return (
     <section className="min-w-0 w-full">
-      <GenericTable columns={columns} data={applications} />
+      <GenericTable columns={columns} data={rows} />
     </section>
   );
 };

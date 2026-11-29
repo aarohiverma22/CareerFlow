@@ -4,12 +4,12 @@ export const addApplicationValidationSchema = Yup.object({
   company: Yup.string()
     .trim()
     .required("Company is required")
-    .max(100, "Company must not exceed 100 characters"),
+    .max(120, "Company must not exceed 120 characters"),
 
   jobTitle: Yup.string()
     .trim()
     .required("Job title is required")
-    .max(100, "Job title must not exceed 100 characters"),
+    .max(120, "Job title must not exceed 120 characters"),
 
   status: Yup.string()
     .oneOf(
@@ -22,7 +22,7 @@ export const addApplicationValidationSchema = Yup.object({
 
   location: Yup.string()
     .trim()
-    .max(100, "Location must not exceed 100 characters"),
+    .max(150, "Location must not exceed 150 characters"),
 
   salaryMin: Yup.number()
     .transform((value, originalValue) =>
@@ -56,5 +56,5 @@ export const addApplicationValidationSchema = Yup.object({
     .url("Please enter a valid URL")
     .max(500, "URL must not exceed 500 characters"),
 
-  notes: Yup.string().trim().max(1000, "Notes must not exceed 1000 characters"),
+  notes: Yup.string().trim().max(3000, "Notes must not exceed 3000 characters"),
 });
