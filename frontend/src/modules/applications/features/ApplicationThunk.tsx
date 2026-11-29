@@ -1,29 +1,28 @@
-import { createAsyncThunk } from "@reduxjs/toolkit";
-import type { ApiResponse } from "../../../api/client";
-import type {
-  ApplicationData,
-  ApplicationListData,
-} from "../../../api/applicationsApi";
+import { createRequestThunk } from "../../../utils/interceptor/requestThunk";
+import axiosInstance from "../../../utils/interceptor/axiosInstance";
+import { API_APPLICATIONS_PATHS_NEW } from "../../../utils/constants/api_constants";
+import type { ApiResponse } from "../../../utils/interceptor/axiosInstance";
 import type {
   ApplicationAnalytics,
+  ApplicationData,
+  ApplicationListData,
   CreateApplicationPayload,
   ListApplicationsParams,
 } from "../../../utils/types/applicationTypes";
-import { api } from "../../../api/axios";
 
-export const createApplication = createAsyncThunk<
+export const createApplication = createRequestThunk<
   ApplicationData,
   CreateApplicationPayload
 >("applications/create", async (payload) => {
-  const response = await api.post<ApiResponse<ApplicationData>>(
-    "/applications",
+  const response = await axiosInstance.post<ApiResponse<ApplicationData>>(
+    API_APPLICATIONS_PATHS_NEW.base,
     payload,
   );
 
   return response.data.data as ApplicationData;
 });
 
-export const fetchApplications = createAsyncThunk<
+export const fetchApplications = createRequestThunk<
   ApplicationListData,
   ListApplicationsParams | undefined
 >("applications/fetch", async (params) => {
@@ -37,53 +36,62 @@ export const fetchApplications = createAsyncThunk<
 
   const queryString = query.toString();
 
-  const response = await api.get<ApiResponse<ApplicationData[]>>(
-    `/applications${queryString ? `?${queryString}` : ""}`,
+  const response = await axiosInstance.get<ApiResponse<ApplicationData[]>>(
+    `${API_APPLICATIONS_PATHS_NEW.base}${queryString ? `?${queryString}` : ""}`,
   );
 
+  const responseData = response.data;
+
   return {
-    data: response.data.data ?? [],
-    pagination: response.data.pagination!,
+    data: responseData.data ?? [],
+    pagination: responseData.pagination ?? {
+      page: params?.page ?? 1,
+      limit: params?.limit ?? 10,
+      total: 0,
+      totalPages: 0,
+      hasNextPage: false,
+      hasPreviousPage: false,
+    },
   };
 });
 
-export const fetchApplicationsAnalytics = createAsyncThunk<
+export const fetchApplicationsAnalytics = createRequestThunk<
   ApplicationAnalytics,
   void
 >("applications/analytics", async () => {
-  const response = await api.get<ApiResponse<ApplicationAnalytics>>(
-    "/applications/analytics",
+  const response = await axiosInstance.get<ApiResponse<ApplicationAnalytics>>(
+    API_APPLICATIONS_PATHS_NEW.analytics,
   );
 
   return response.data.data as ApplicationAnalytics;
 });
 
-export const fetchApplicationsPipeline = createAsyncThunk<
+export const fetchApplicationsPipeline = createRequestThunk<
   Record<string, number>,
   void
 >("applications/pipeline", async () => {
-  const response = await api.get<ApiResponse<Record<string, number>>>(
-    "/applications/pipeline",
+  const response = await axiosInstance.get<ApiResponse<Record<string, number>>>(
+    API_APPLICATIONS_PATHS_NEW.pipeline,
   );
 
   return response.data.data as Record<string, number>;
 });
 
-export const updateApplication = createAsyncThunk<
+export const updateApplication = createRequestThunk<
   ApplicationData,
   { id: string; data: Partial<CreateApplicationPayload> }
 >("applications/update", async ({ id, data }) => {
-  const response = await api.patch<ApiResponse<ApplicationData>>(
-    `/applications/${id}`,
+  const response = await axiosInstance.patch<ApiResponse<ApplicationData>>(
+    `${API_APPLICATIONS_PATHS_NEW.base}/${id}`,
     data,
   );
 
   return response.data.data as ApplicationData;
 });
 
-export const deleteApplication = createAsyncThunk<void, string>(
+export const deleteApplication = createRequestThunk<void, string>(
   "applications/delete",
   async (id) => {
-    await api.delete(`/applications/${id}`);
+    await axiosInstance.delete(`${API_APPLICATIONS_PATHS_NEW.base}/${id}`);
   },
 );

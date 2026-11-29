@@ -1,7 +1,9 @@
 import { createSlice } from "@reduxjs/toolkit";
-import type { InterviewData } from "../../../api/interviewsApi";
-import type { Pagination } from "../../../api/client";
-import type { InterviewAnalytics } from "../../../utils/types/interviewTypes";
+import type {
+  InterviewAnalytics,
+  InterviewData,
+  Pagination,
+} from "../../../utils/types/interviewTypes";
 import {
   createInterview,
   deleteInterview,

@@ -4,15 +4,18 @@ import { Formik, Form, type FormikHelpers } from "formik";
 import { jobIcon } from "../../../../assets";
 import { loginValidationSchema } from "../../../../utils/validations/loginValidation";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
-import { loginUser } from "../../../../modules/auth/features/LoginThunk";
-import { setStoredToken, setStoredRefreshToken } from "../../../../api/client";
+import { userLogin } from "../../../../modules/auth/features/LoginThunk";
+import {
+  setStoredRefreshToken,
+  setStoredToken,
+} from "../../../../utils/authSession";
 import Input from "../../../../componenets/reusable/Input";
 import Button from "../../../../componenets/reusable/Button";
 
 const LoginFormSection = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { isLoading, isError, error } = useAppSelector((state) => state.auth);
+  const { loading, error } = useAppSelector((state) => state.auth);
 
   const initialValues = {
     email: "",
@@ -26,14 +29,17 @@ const LoginFormSection = () => {
     setSubmitting(true);
 
     try {
-      const authData = await dispatch(loginUser(values)).unwrap();
+      const authData = await dispatch(userLogin(values)).unwrap();
 
-      if (!authData.token) {
+      const token = authData?.data?.token;
+      const refreshToken = authData?.data?.refreshToken;
+
+      if (!token) {
         throw new Error("Authentication token was not received.");
       }
 
-      setStoredToken(authData.token);
-      setStoredRefreshToken(authData.refreshToken);
+      setStoredToken(token);
+      setStoredRefreshToken(refreshToken ?? null);
 
       navigate("/dashboard", { replace: true });
     } catch {
@@ -101,7 +107,7 @@ const LoginFormSection = () => {
 
               {/* Forgot Password */}
 
-              {isError && error ? (
+              {error ? (
                 <p className="text-sm text-red-600" role="alert">
                   {error}
                 </p>
@@ -137,7 +143,7 @@ const LoginFormSection = () => {
                   text="Sign in to Dashboard"
                   buttonClassName="w-full"
                   wrapperClassName="w-full"
-                  disabled={isLoading}
+                  disabled={loading}
                 />
               </div>
             </Form>

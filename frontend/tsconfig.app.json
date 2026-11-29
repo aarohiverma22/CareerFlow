@@ -16,6 +16,15 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
+    /* Paths */
+    "baseUrl": ".",
+    "ignoreDeprecations": "6.0",
+    "paths": {
+      "@utils/*": ["src/utils/*"],
+      "@constants/*": ["src/utils/constants/*"],
+      "@redux/*": ["src/store/*"],
+    },
+
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,

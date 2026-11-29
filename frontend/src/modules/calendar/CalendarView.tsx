@@ -2,7 +2,7 @@ import { useAppSelector } from "../../store/hooks";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import type { EventClickArg } from "@fullcalendar/core";
-import type { InterviewData } from "../../api/interviewsApi";
+import type { InterviewData } from "../../utils/types/interviewTypes";
 
 interface CalendarViewProps {
   onEventClick?: (interview: InterviewData) => void;
@@ -31,6 +31,20 @@ const CalendarView = ({ onEventClick }: CalendarViewProps) => {
           eventDisplay="block"
           displayEventTime={false}
           eventClick={handleEventClick}
+          eventContent={(arg) => {
+            const interview = arg.event.extendedProps
+              .interview as InterviewData;
+
+            return (
+              <div className="flex min-w-0 flex-col overflow-hidden px-1 py-0.5 text-xs">
+                <span className="truncate font-semibold">
+                  {interview.company}
+                </span>
+
+                <span className="truncate">{interview.title}</span>
+              </div>
+            );
+          }}
         />
       </div>
     </section>

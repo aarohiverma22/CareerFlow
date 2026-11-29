@@ -8,7 +8,8 @@ import { securitySettingsValidationSchema } from "../../../utils/validations/set
 import Input from "../../../componenets/reusable/Input";
 import Button from "../../../componenets/reusable/Button";
 import SettingsSection from "./SettingsSection";
-import { changePasswordUser, logoutUser } from "../../auth/features/LoginThunk";
+import { changePassword, logout } from "../../auth/features/LoginThunk";
+import { setStoredRefreshToken, setStoredToken } from "../../../utils/authSession";
 
 const initialValues: PasswordValues = {
   currentPassword: "",
@@ -19,14 +20,18 @@ const initialValues: PasswordValues = {
 const SecuritySettings = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const refreshToken = useAppSelector((state) => state.auth.refreshToken);
+  const refreshToken = useAppSelector(
+    (state) => state.auth.loginData?.data?.refreshToken,
+  );
   const [showForm, setShowForm] = useState(false);
   const [message, setMessage] = useState("");
 
   const handleLogout = async () => {
-    await dispatch(logoutUser({ refreshToken: refreshToken ?? "" }))
+    await dispatch(logout({ refreshToken: refreshToken ?? "" }))
       .unwrap()
       .catch(() => undefined);
+    setStoredToken(null);
+    setStoredRefreshToken(null);
     navigate("/login");
   };
 
@@ -64,7 +69,7 @@ const SecuritySettings = () => {
 
               try {
                 await dispatch(
-                  changePasswordUser({
+                  changePassword({
                     currentPassword: values.currentPassword,
                     newPassword: values.newPassword,
                   }),

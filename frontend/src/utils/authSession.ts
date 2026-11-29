@@ -1,39 +1,8 @@
+import { store } from "@redux/store";
+import { clearAuthState } from "../modules/auth/features/LoginSlice";
+
 const TOKEN_STORAGE_KEY = "token";
 const REFRESH_TOKEN_STORAGE_KEY = "refreshToken";
-
-export interface FieldError {
-  field: string;
-  message: string;
-}
-
-export interface Pagination {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  hasPreviousPage: boolean;
-}
-
-export interface ApiResponse<T> {
-  success: boolean;
-  message?: string;
-  data?: T;
-  errors?: FieldError[];
-  pagination?: Pagination;
-}
-
-export class ApiError extends Error {
-  status: number;
-  errors?: FieldError[];
-
-  constructor(status: number, message: string, errors?: FieldError[]) {
-    super(message);
-
-    this.status = status;
-    this.errors = errors;
-  }
-}
 
 export const getStoredToken = (): string | null =>
   localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -58,3 +27,15 @@ export const setStoredRefreshToken = (token: string | null): void => {
 
   localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
 };
+
+export const clearSessionState = (): void => {
+  store.dispatch(clearAuthState());
+};
+
+export const redirectToLogin = (): void => {
+  if (typeof window !== "undefined") {
+    window.location.href = "/login";
+  }
+};
+
+export default { clearSessionState, redirectToLogin };

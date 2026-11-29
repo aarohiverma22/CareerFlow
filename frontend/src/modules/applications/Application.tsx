@@ -6,7 +6,7 @@ import Pagination from "../../componenets/reusable/GenericPagination";
 import {
   APPLICATION_STATUSES,
   type ApplicationData,
-} from "../../api/applicationsApi";
+} from "../../utils/types/applicationTypes";
 import {
   fetchApplications,
   fetchApplicationsAnalytics,

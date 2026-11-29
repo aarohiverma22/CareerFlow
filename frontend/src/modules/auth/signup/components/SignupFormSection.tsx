@@ -6,12 +6,12 @@ import Button from "../../../../componenets/reusable/Button";
 import { SIGNUP_CONTENT } from "../../../../utils/constants/contentConstant";
 import { signupValidationSchema } from "../../../../utils/validations/loginValidation";
 import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
-import { signupUser } from "../../features/LoginThunk";
+import { userSignup } from "../../features/LoginThunk";
 
 const SignupFormSection = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { isLoading } = useAppSelector((state) => state.auth);
+  const { loading } = useAppSelector((state) => state.auth);
 
   const initialValues = {
     fullName: "",
@@ -27,7 +27,7 @@ const SignupFormSection = () => {
 
     try {
       await dispatch(
-        signupUser({
+        userSignup({
           name: values.fullName,
           email: values.email,
           password: values.password,
@@ -119,7 +119,7 @@ const SignupFormSection = () => {
                   text="Create Account"
                   buttonClassName="w-full"
                   wrapperClassName="w-full"
-                  disabled={isLoading}
+                  disabled={loading}
                 />
               </div>
 

@@ -40,7 +40,10 @@ const RecentApplications = () => {
     }));
 
   const formatDate = (date: string): string => {
-    return new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", {
+    if (!date) return "—";
+    const parsedDate = new Date(date);
+    if (Number.isNaN(parsedDate.getTime())) return "—";
+    return parsedDate.toLocaleDateString("en-IN", {
       day: "2-digit",
       month: "short",
       year: "numeric",

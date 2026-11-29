@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { SettingsData } from "../../../api/settingsApi";
+import type { SettingsData } from "../../../utils/types/settingsTypes";
 import { fetchSettings, updateSettings } from "./SettingsThunk";
 
 interface SettingsState {

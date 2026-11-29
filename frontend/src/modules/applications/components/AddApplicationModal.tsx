@@ -9,7 +9,7 @@ import Input from "../../../componenets/reusable/Input";
 import type {
   ApplicationData,
   ApplicationStatus,
-} from "../../../api/applicationsApi";
+} from "../../../utils/types/applicationTypes";
 import {
   createApplication,
   fetchApplicationsAnalytics,

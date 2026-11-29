@@ -7,7 +7,7 @@ import AppearanceSettings from "./components/AppearanceSettings";
 import PrivacySettings from "./components/PrivacySettings";
 import SecuritySettings from "./components/SecuritySettings";
 import { fetchSettings, updateSettings } from "./features/SettingsThunk";
-import type { SettingsData } from "../../api/settingsApi";
+import type { SettingsData } from "../../utils/types/settingsTypes";
 
 const initialSettings: SettingsState = {
   emailNotifications: true,

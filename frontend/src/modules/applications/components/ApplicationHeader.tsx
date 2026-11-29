@@ -9,7 +9,7 @@ import Button from "../../../componenets/reusable/Button";
 import StatCard from "../../../componenets/reusable/StatCard";
 import { useAppSelector } from "../../../store/hooks";
 import AddApplicationModal from "./AddApplicationModal";
-import type { ApplicationData } from "../../../api/applicationsApi";
+import type { ApplicationData } from "../../../utils/types/applicationTypes";
 
 interface ApplicationHeaderProps {
   isOpen: boolean;

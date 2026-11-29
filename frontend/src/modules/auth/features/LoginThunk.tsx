@@ -1,94 +1,105 @@
-import { createAsyncThunk } from "@reduxjs/toolkit";
-import type { ApiResponse } from "../../../api/client";
-import type { AuthData, MessageData, RefreshData } from "../../../api/authApi";
-import { api } from "../../../api/axios";
+import { createRequestThunk } from "../../../utils/interceptor/requestThunk";
+import axiosInstance from "../../../utils/interceptor/axiosInstance";
+import { API_LOGIN_PATHS_NEW } from "../../../utils/constants/api_constants";
+import type { ApiResponse } from "../../../utils/interceptor/axiosInstance";
+import type {
+  ChangePasswordPayloadI,
+  ChangePasswordResponseI,
+  ForgotPasswordRequestI,
+  ForgotPasswordResponseI,
+  LoginRequestI,
+  LoginResponseI,
+  LogoutPayloadI,
+  ResetPasswordRequestI,
+  ResetPasswordResponseI,
+  SignupRequestI,
+} from "../../../utils/type/login.type";
 
-export interface SignupPayload {
-  name: string;
-  email: string;
-  password: string;
-}
-
-export interface LoginPayload {
-  email: string;
-  password: string;
-}
-
-export interface ResetPasswordPayload {
-  token: string;
-  password: string;
-}
-
-export const signupUser = createAsyncThunk<AuthData, SignupPayload>(
-  "auth/signup",
-  async (payload) => {
-    const response = await api.post<ApiResponse<AuthData>>("/auth/signup", payload);
-
-    return response.data.data as AuthData;
-  },
-);
-
-export const loginUser = createAsyncThunk<AuthData, LoginPayload>(
+export const userLogin = createRequestThunk<LoginResponseI, LoginRequestI>(
   "auth/login",
-  async (payload) => {
-    const response = await api.post<ApiResponse<AuthData>>("/auth/login", payload);
+  async (data) => {
+    const response = await axiosInstance.post<ApiResponse<LoginResponseI>>(
+      API_LOGIN_PATHS_NEW.login,
+      { ...data },
+    );
 
-    return response.data.data as AuthData;
+    return response.data.data ?? {};
   },
 );
 
-export const logoutUser = createAsyncThunk<void, { refreshToken: string }>(
+export const userSignup = createRequestThunk<LoginResponseI, SignupRequestI>(
+  "auth/signup",
+  async (data) => {
+    const response = await axiosInstance.post<ApiResponse<LoginResponseI>>(
+      API_LOGIN_PATHS_NEW.signup,
+      data,
+    );
+
+    return response.data.data ?? {};
+  },
+);
+
+export const logout = createRequestThunk<LoginResponseI, LogoutPayloadI>(
   "auth/logout",
-  async (_arg) => {
-    await api.post("/auth/logout", null, {
-      headers: { Authorization: `Bearer ${_arg.refreshToken}` },
-    });
+  async (payload) => {
+    const response = await axiosInstance.post<ApiResponse<LoginResponseI>>(
+      API_LOGIN_PATHS_NEW.logout,
+      null,
+      {
+        headers: { Authorization: `Bearer ${payload.refreshToken}` },
+      },
+    );
+
+    return response.data.data ?? {};
   },
 );
 
-export const refreshUser = createAsyncThunk<AuthData, { refreshToken: string }>(
-  "auth/refresh",
-  async (_arg) => {
-    const response = await api.post<ApiResponse<AuthData>>("/auth/refresh", null, {
-      headers: { Authorization: `Bearer ${_arg.refreshToken}` },
-    });
-
-    return response.data.data as AuthData;
-  },
-);
-
-export const forgotPasswordUser = createAsyncThunk<
-  MessageData,
-  { email: string }
->("auth/forgot-password", async (payload) => {
-  const response = await api.post<ApiResponse<MessageData>>(
-    "/auth/forgot-password",
-    payload,
+export const refreshUser = createRequestThunk<
+  LoginResponseI,
+  {
+    refreshToken: string;
+  }
+>("auth/refresh", async (data) => {
+  const response = await axiosInstance.post<ApiResponse<LoginResponseI>>(
+    API_LOGIN_PATHS_NEW.refresh,
+    null,
+    {
+      headers: { Authorization: `Bearer ${data.refreshToken}` },
+    },
   );
 
-  return response.data.data as MessageData;
+  return response.data.data ?? {};
 });
 
-export const resetPasswordUser = createAsyncThunk<
-  MessageData,
-  ResetPasswordPayload
->("auth/reset-password", async (payload) => {
-  const response = await api.post<ApiResponse<MessageData>>(
-    "/auth/reset-password",
-    payload,
-  );
+export const forgotPasswordRequest = createRequestThunk<
+  ForgotPasswordResponseI,
+  ForgotPasswordRequestI
+>("auth/forgotPasswordRequest", async (data) => {
+  const response = await axiosInstance.post<
+    ApiResponse<ForgotPasswordResponseI>
+  >(API_LOGIN_PATHS_NEW.forgotPasswordRequest, data);
 
-  return response.data.data as MessageData;
+  return response.data;
 });
 
-export const changePasswordUser = createAsyncThunk<
-  RefreshData,
-  { currentPassword: string; newPassword: string }
->("auth/change-password", async (payload) => {
-  const response = await api.post<ApiResponse<RefreshData>>(
-    "/auth/change-password",
-    payload,
-  );
+export const resetPassword = createRequestThunk<
+  ResetPasswordResponseI,
+  ResetPasswordRequestI
+>("auth/resetPassword", async (data) => {
+  const response = await axiosInstance.post<
+    ApiResponse<ResetPasswordResponseI>
+  >(API_LOGIN_PATHS_NEW.resetPassword, data);
 
-  return response.data.data as RefreshData;
+  return response.data;
+});
+
+export const changePassword = createRequestThunk<
+  ChangePasswordResponseI,
+  ChangePasswordPayloadI
+>("auth/changePassword", async (data) => {
+  const response = await axiosInstance.post<
+    ApiResponse<ChangePasswordResponseI>
+  >(API_LOGIN_PATHS_NEW.changePassword, data);
+
+  return response.data;
 });

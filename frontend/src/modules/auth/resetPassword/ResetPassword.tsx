@@ -3,7 +3,7 @@ import { Formik, Form } from "formik";
 import Input from "../../../componenets/reusable/Input";
 import Button from "../../../componenets/reusable/Button";
 import { useAppDispatch } from "../../../store/hooks";
-import { resetPasswordUser } from "../features/LoginThunk";
+import { resetPassword } from "../features/LoginThunk";
 import { resetPasswordSchema } from "../../../utils/validations/forgotPasswordValidation";
 import { useNavigate } from "react-router-dom";
 
@@ -43,7 +43,7 @@ const ResetPassword = () => {
 
               try {
                 await dispatch(
-                  resetPasswordUser({
+                  resetPassword({
                     token: values.token,
                     password: values.password,
                   }),

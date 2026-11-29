@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { ApplicationData } from "../../../api/applicationsApi";
+import type { ApplicationData } from "../../../utils/types/applicationTypes";
 import type { Pagination } from "../../../utils/types/interviewTypes";
 import type { ApplicationAnalytics } from "../../../utils/types/applicationTypes";
 import {

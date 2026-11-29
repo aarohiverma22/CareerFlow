@@ -1,25 +1,27 @@
-import { createAsyncThunk } from "@reduxjs/toolkit";
-import type { ApiResponse } from "../../../api/client";
-import type {
-  InterviewData,
-  InterviewListData,
-} from "../../../api/interviewsApi";
-import { api } from "../../../api/axios";
+import { createRequestThunk } from "../../../utils/interceptor/requestThunk";
+import axiosInstance from "../../../utils/interceptor/axiosInstance";
+import { API_INTERVIEWS_PATHS_NEW } from "../../../utils/constants/api_constants";
+import type { ApiResponse } from "../../../utils/interceptor/axiosInstance";
 import type {
   InterviewAnalytics,
+  InterviewData,
+  InterviewListData,
   ListInterviewsParams,
 } from "../../../utils/types/interviewTypes";
 
-export const createInterview = createAsyncThunk<
+export const createInterview = createRequestThunk<
   InterviewData,
   Omit<InterviewData, "_id" | "userId" | "createdAt" | "updatedAt">
 >("interviews/create", async (payload) => {
-  const response = await api.post<ApiResponse<InterviewData>>("/interviews", payload);
+  const response = await axiosInstance.post<ApiResponse<InterviewData>>(
+    API_INTERVIEWS_PATHS_NEW.base,
+    payload,
+  );
 
   return response.data.data as InterviewData;
 });
 
-export const fetchInterviews = createAsyncThunk<
+export const fetchInterviews = createRequestThunk<
   InterviewListData,
   ListInterviewsParams | undefined
 >("interviews/fetch", async (params) => {
@@ -35,25 +37,37 @@ export const fetchInterviews = createAsyncThunk<
 
   const queryString = query.toString();
 
-  const response = await api.get<ApiResponse<InterviewListData>>(
-    `/interviews${queryString ? `?${queryString}` : ""}`,
+  const response = await axiosInstance.get<ApiResponse<InterviewListData>>(
+    `${API_INTERVIEWS_PATHS_NEW.base}${queryString ? `?${queryString}` : ""}`,
   );
 
-  return response.data.data as InterviewListData;
+  return (
+    response.data.data ?? {
+      data: [],
+      pagination: {
+        page: 1,
+        limit: 10,
+        total: 0,
+        totalPages: 0,
+        hasNextPage: false,
+        hasPreviousPage: false,
+      },
+    }
+  );
 });
 
-export const fetchInterviewAnalytics = createAsyncThunk<
+export const fetchInterviewAnalytics = createRequestThunk<
   InterviewAnalytics,
   void
 >("interviews/analytics", async () => {
-  const response = await api.get<ApiResponse<InterviewAnalytics>>(
-    "/interviews/analytics",
+  const response = await axiosInstance.get<ApiResponse<InterviewAnalytics>>(
+    API_INTERVIEWS_PATHS_NEW.analytics,
   );
 
   return response.data.data as InterviewAnalytics;
 });
 
-export const updateInterview = createAsyncThunk<
+export const updateInterview = createRequestThunk<
   InterviewData,
   {
     id: string;
@@ -62,17 +76,17 @@ export const updateInterview = createAsyncThunk<
     >;
   }
 >("interviews/update", async ({ id, data }) => {
-  const response = await api.patch<ApiResponse<InterviewData>>(
-    `/interviews/${id}`,
+  const response = await axiosInstance.patch<ApiResponse<InterviewData>>(
+    `${API_INTERVIEWS_PATHS_NEW.base}/${id}`,
     data,
   );
 
   return response.data.data as InterviewData;
 });
 
-export const deleteInterview = createAsyncThunk<void, string>(
+export const deleteInterview = createRequestThunk<void, string>(
   "interviews/delete",
   async (id) => {
-    await api.delete(`/interviews/${id}`);
+    await axiosInstance.delete(`${API_INTERVIEWS_PATHS_NEW.base}/${id}`);
   },
 );
