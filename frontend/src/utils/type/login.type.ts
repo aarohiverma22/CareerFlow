@@ -10,16 +10,18 @@ export interface LoginRequestI {
 }
 
 export interface LoginResponseI {
-  success?: boolean;
-  message?: string;
-  data?: {
-    user?: { id?: string; name?: string; email?: string };
-    token?: string;
-    refreshToken?: string;
-    isRemember?: boolean;
+  user: {
+    id: string;
+    name: string;
+    email: string;
   };
+  token: string;
+  refreshToken: string;
 }
-
+export interface LogoutResponseI {
+  success: boolean;
+  message: string;
+}
 export interface ForgotPasswordRequestI {
   email: string;
 }

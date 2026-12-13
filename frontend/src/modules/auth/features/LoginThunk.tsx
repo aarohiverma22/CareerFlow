@@ -10,6 +10,7 @@ import type {
   LoginRequestI,
   LoginResponseI,
   LogoutPayloadI,
+  LogoutResponseI,
   ResetPasswordRequestI,
   ResetPasswordResponseI,
   SignupRequestI,
@@ -20,10 +21,13 @@ export const userLogin = createRequestThunk<LoginResponseI, LoginRequestI>(
   async (data) => {
     const response = await axiosInstance.post<ApiResponse<LoginResponseI>>(
       API_LOGIN_PATHS_NEW.login,
-      { ...data },
+      data,
     );
-
-    return response.data.data ?? {};
+    const authData = response?.data?.data;
+    if (!authData) {
+      throw new Error("Login response data is missing.");
+    }
+    return authData;
   },
 );
 
@@ -34,31 +38,31 @@ export const userSignup = createRequestThunk<LoginResponseI, SignupRequestI>(
       API_LOGIN_PATHS_NEW.signup,
       data,
     );
-
-    return response.data.data ?? {};
+    const authData = response?.data?.data;
+    if (!authData) {
+      throw new Error("Signup response data is missing.");
+    }
+    return authData;
   },
 );
 
-export const logout = createRequestThunk<LoginResponseI, LogoutPayloadI>(
+export const logout = createRequestThunk<LogoutResponseI, LogoutPayloadI>(
   "auth/logout",
   async (payload) => {
-    const response = await axiosInstance.post<ApiResponse<LoginResponseI>>(
+    const response = await axiosInstance.post<LogoutResponseI>(
       API_LOGIN_PATHS_NEW.logout,
       null,
       {
         headers: { Authorization: `Bearer ${payload.refreshToken}` },
       },
     );
-
-    return response.data.data ?? {};
+    return response.data;
   },
 );
 
 export const refreshUser = createRequestThunk<
   LoginResponseI,
-  {
-    refreshToken: string;
-  }
+  { refreshToken: string }
 >("auth/refresh", async (data) => {
   const response = await axiosInstance.post<ApiResponse<LoginResponseI>>(
     API_LOGIN_PATHS_NEW.refresh,
@@ -67,8 +71,11 @@ export const refreshUser = createRequestThunk<
       headers: { Authorization: `Bearer ${data.refreshToken}` },
     },
   );
-
-  return response.data.data ?? {};
+  const authData = response?.data?.data;
+  if (!authData) {
+    throw new Error("Refresh token response data is missing.");
+  }
+  return authData;
 });
 
 export const forgotPasswordRequest = createRequestThunk<
@@ -79,7 +86,7 @@ export const forgotPasswordRequest = createRequestThunk<
     ApiResponse<ForgotPasswordResponseI>
   >(API_LOGIN_PATHS_NEW.forgotPasswordRequest, data);
 
-  return response.data;
+  return response?.data;
 });
 
 export const resetPassword = createRequestThunk<
@@ -90,7 +97,7 @@ export const resetPassword = createRequestThunk<
     ApiResponse<ResetPasswordResponseI>
   >(API_LOGIN_PATHS_NEW.resetPassword, data);
 
-  return response.data;
+  return response?.data;
 });
 
 export const changePassword = createRequestThunk<
@@ -101,5 +108,5 @@ export const changePassword = createRequestThunk<
     ApiResponse<ChangePasswordResponseI>
   >(API_LOGIN_PATHS_NEW.changePassword, data);
 
-  return response.data;
+  return response?.data;
 });

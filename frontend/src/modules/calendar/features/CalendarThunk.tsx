@@ -13,24 +13,27 @@ export interface CalendarEvent {
 export const fetchCalendarEvents = createRequestThunk<CalendarEvent[], void>(
   "calendar/fetchEvents",
   async (_arg, { dispatch }) => {
-    const interviews = await dispatch(
+    const response = await dispatch(
       fetchInterviews({
         limit: 100,
       }),
     ).unwrap();
 
+    const interviews = response.data ?? [];
+
     return interviews
-      .filter(
-        (interview) =>
+      .filter((interview) => {
+        return (
           interview.scheduledAt &&
-          !Number.isNaN(new Date(interview.scheduledAt).getTime()),
-      )
+          !Number.isNaN(Date.parse(interview.scheduledAt))
+        );
+      })
       .map((interview) => {
         const startDate = new Date(interview.scheduledAt);
 
-        const endDate = new Date(
-          startDate.getTime() + (interview.durationMinutes || 30) * 60 * 1000,
-        );
+        const duration = interview.durationMinutes || 30;
+
+        const endDate = new Date(startDate.getTime() + duration * 60 * 1000);
 
         return {
           id: interview._id,

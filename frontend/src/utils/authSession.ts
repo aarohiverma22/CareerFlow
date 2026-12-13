@@ -10,10 +10,9 @@ export const getStoredToken = (): string | null =>
 export const setStoredToken = (token: string | null): void => {
   if (token) {
     localStorage.setItem(TOKEN_STORAGE_KEY, token);
-    return;
+  } else {
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
   }
-
-  localStorage.removeItem(TOKEN_STORAGE_KEY);
 };
 
 export const getStoredRefreshToken = (): string | null =>
@@ -22,13 +21,14 @@ export const getStoredRefreshToken = (): string | null =>
 export const setStoredRefreshToken = (token: string | null): void => {
   if (token) {
     localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, token);
-    return;
+  } else {
+    localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
   }
-
-  localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
 };
 
 export const clearSessionState = (): void => {
+  setStoredToken(null);
+  setStoredRefreshToken(null);
   store.dispatch(clearAuthState());
 };
 
