@@ -19,15 +19,14 @@ export const fetchCalendarEvents = createRequestThunk<CalendarEvent[], void>(
       }),
     ).unwrap();
 
-    const interviews = response.data ?? [];
+    const interviews = response.data;
 
     return interviews
-      .filter((interview) => {
-        return (
+      .filter(
+        (interview) =>
           interview.scheduledAt &&
-          !Number.isNaN(Date.parse(interview.scheduledAt))
-        );
-      })
+          !Number.isNaN(Date.parse(interview.scheduledAt)),
+      )
       .map((interview) => {
         const startDate = new Date(interview.scheduledAt);
 
