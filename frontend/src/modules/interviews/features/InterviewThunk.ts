@@ -7,6 +7,7 @@ import type {
   InterviewData,
   InterviewListData,
   ListInterviewsParams,
+  Pagination,
 } from "../../../utils/types/interviewTypes";
 
 export const createInterview = createRequestThunk<
@@ -37,23 +38,27 @@ export const fetchInterviews = createRequestThunk<
 
   const queryString = query.toString();
 
-  const response = await axiosInstance.get<ApiResponse<InterviewListData>>(
+  interface InterviewApiResponse {
+    success: boolean;
+    data: InterviewData[];
+    pagination: Pagination;
+  }
+
+  const response = await axiosInstance.get<InterviewApiResponse>(
     `${API_INTERVIEWS_PATHS_NEW.base}${queryString ? `?${queryString}` : ""}`,
   );
 
-  return (
-    response.data.data ?? {
-      data: [],
-      pagination: {
-        page: 1,
-        limit: 10,
-        total: 0,
-        totalPages: 0,
-        hasNextPage: false,
-        hasPreviousPage: false,
-      },
-    }
-  );
+  return {
+    data: response.data.data ?? [],
+    pagination: response.data.pagination ?? {
+      page: 1,
+      limit: 10,
+      total: 0,
+      totalPages: 0,
+      hasNextPage: false,
+      hasPreviousPage: false,
+    },
+  };
 });
 
 export const fetchInterviewAnalytics = createRequestThunk<

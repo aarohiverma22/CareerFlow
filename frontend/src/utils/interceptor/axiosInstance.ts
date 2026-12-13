@@ -145,8 +145,8 @@ const handleResponseError = async (
         );
 
         const refreshData = refreshResponse?.data as LoginResponseI | undefined;
-        const token = refreshData?.data?.token;
-        const newRefreshToken = refreshData?.data?.refreshToken;
+        const token = refreshData?.token;
+        const newRefreshToken = refreshData?.refreshToken;
 
         if (token) {
           setStoredToken(token);
