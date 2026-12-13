@@ -9,7 +9,10 @@ import Input from "../../../componenets/reusable/Input";
 import Button from "../../../componenets/reusable/Button";
 import SettingsSection from "./SettingsSection";
 import { changePassword, logout } from "../../auth/features/LoginThunk";
-import { setStoredRefreshToken, setStoredToken } from "../../../utils/authSession";
+import {
+  setStoredRefreshToken,
+  setStoredToken,
+} from "../../../utils/authSession";
 
 const initialValues: PasswordValues = {
   currentPassword: "",
@@ -21,7 +24,7 @@ const SecuritySettings = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const refreshToken = useAppSelector(
-    (state) => state.auth.loginData?.data?.refreshToken,
+    (state) => state.auth.loginData?.refreshToken,
   );
   const [showForm, setShowForm] = useState(false);
   const [message, setMessage] = useState("");

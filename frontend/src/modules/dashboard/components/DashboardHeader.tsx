@@ -4,9 +4,7 @@ import { useAppSelector } from "../../../store/hooks";
 
 const DashboardHeader = () => {
   const navigate = useNavigate();
-  const user = useAppSelector(
-    (state) => state.auth.loginData?.data?.user,
-  );
+  const user = useAppSelector((state) => state.auth.loginData?.user);
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -14,7 +12,8 @@ const DashboardHeader = () => {
         <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
 
         <p className="mt-1 text-sm text-gray-500">
-          Welcome back, {user?.name ?? "there"}! Here's your job search overview.
+          Welcome back, {user?.name ?? "there"}! Here's your job search
+          overview.
         </p>
       </div>
 
