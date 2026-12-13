@@ -26,24 +26,25 @@ const LoginFormSection = () => {
     values: typeof initialValues,
     { setSubmitting }: FormikHelpers<typeof initialValues>,
   ) => {
-    setSubmitting(true);
-
     try {
       const authData = await dispatch(userLogin(values)).unwrap();
 
-      const token = authData?.data?.token;
-      const refreshToken = authData?.data?.refreshToken;
+      // Extract tokens directly from authData
+      const token = authData?.token;
+      const refreshToken = authData?.refreshToken;
 
       if (!token) {
         throw new Error("Authentication token was not received.");
       }
 
+      // Store authentication tokens
       setStoredToken(token);
       setStoredRefreshToken(refreshToken ?? null);
 
+      // Navigate to dashboard
       navigate("/dashboard", { replace: true });
-    } catch {
-      // Errors are surfaced through the auth slice state.
+    } catch (err) {
+      console.error("Login error:", err);
     } finally {
       setSubmitting(false);
     }

@@ -12,10 +12,12 @@ const CalendarView = ({ onEventClick }: CalendarViewProps) => {
   const events = useAppSelector((state) => state.calendar.events);
 
   const handleEventClick = (info: EventClickArg) => {
-    const selectedEvent = events.find((event) => event.id === info.event.id);
+    const interview = info.event.extendedProps.interview as
+      | InterviewData
+      | undefined;
 
-    if (selectedEvent) {
-      onEventClick?.(selectedEvent.interview);
+    if (interview) {
+      onEventClick?.(interview);
     }
   };
 
@@ -25,7 +27,15 @@ const CalendarView = ({ onEventClick }: CalendarViewProps) => {
         <FullCalendar
           plugins={[dayGridPlugin]}
           initialView="dayGridMonth"
-          events={events}
+          events={events.map((event) => ({
+            id: event.id,
+            title: event.title,
+            start: event.start,
+            end: event.end,
+            extendedProps: {
+              interview: event.interview,
+            },
+          }))}
           height="auto"
           dayMaxEvents={3}
           eventDisplay="block"
